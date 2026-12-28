@@ -1,5 +1,5 @@
 /* SV Prime Billing - offline shell */
-const VERSION = 'svb-v10';
+const VERSION = 'svb-v11';
 const ASSETS = [
   './',
   './index.html',
