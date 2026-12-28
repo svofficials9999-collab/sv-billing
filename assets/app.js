@@ -485,6 +485,7 @@
      ====================================================================== */
   var setupStep = 1;
   var setupErr = '';
+  var setupErrField = '';
 
   function starterItems(typeKey) {
     var meta = TYPES[typeKey] || TYPES.kirana;
@@ -541,9 +542,9 @@
       if (step === 2) {
         var sh = S.settings.shop || {};
         return '<div class="view-inner">' + bar + head +
-          (setupErr ? '<p class="small" style="color:var(--danger);margin-bottom:8px">' + esc(setupErr) + '</p>' : '') +
           '<div class="field"><span>' + esc(t('shopName')) + ' *</span>' +
-          '<input class="input input-lg" id="fShop" value="' + esc(sh.name || '') + '" placeholder="Sri Lakshmi Kirana Store" autocomplete="organization"></div>' +
+          '<input class="input input-lg' + (setupErrField === 'name' ? ' input-error' : '') + '" id="fShop" value="' + esc(sh.name || '') + '" placeholder="Sri Lakshmi Kirana Store" autocomplete="organization">' +
+          (setupErrField === 'name' ? '<p class="field-err">' + esc(setupErr) + '</p>' : '') + '</div>' +
           '<div class="field"><span>' + esc(t('ownerName')) + '</span>' +
           '<input class="input" id="fOwner" value="' + esc(sh.owner || '') + '" placeholder="' + esc(S.settings.lang === 'te' ? 'మీ పేరు' : 'Your name') + '" autocomplete="name"></div>' +
           '<div class="field"><span>' + esc(t('phone')) + '</span>' +
@@ -551,8 +552,9 @@
           '<div class="field"><span>' + esc(t('address')) + '</span>' +
           '<input class="input" id="fAddr" value="' + esc(sh.address || '') + '" placeholder="' + esc(S.settings.lang === 'te' ? 'ఊరు, ప్రాంతం' : 'Area, town') + '"></div>' +
           '<div class="field"><span>' + esc(t('upiId')) + '</span>' +
-          '<input class="input" id="fUpi" value="' + esc(sh.upi || '') + '" placeholder="shopname@okicici" autocapitalize="off" spellcheck="false"></div>' +
-          '<p class="input-hint">' + esc(t('upiHint')) + '</p>' +
+          '<input class="input' + (setupErrField === 'upi' ? ' input-error' : '') + '" id="fUpi" value="' + esc(sh.upi || '') + '" placeholder="shopname@okicici" autocapitalize="off" spellcheck="false">' +
+          (setupErrField === 'upi' ? '<p class="field-err">' + esc(setupErr) + '</p>' : '') +
+          '<p class="input-hint">' + esc(t('upiHint')) + '</p></div>' +
           '<div class="actionbar">' +
           '<div class="btn-row">' +
           '<button class="btn" data-act="setupBack">' + esc(t('back')) + '</button>' +
@@ -581,6 +583,29 @@
     }
   };
 
+  var SETUP_FIELDS = { fShop: 'name', fOwner: 'owner', fPhone: 'phone', fAddr: 'address', fUpi: 'upi' };
+  function captureSetupFields() {
+    Object.keys(SETUP_FIELDS).forEach(function (id) {
+      var node = document.getElementById(id);
+      if (node) {
+        S.settings.shop[SETUP_FIELDS[id]] = String(node.value || '');
+      }
+    });
+  }
+  document.addEventListener('input', function (ev) {
+    var id = ev.target && ev.target.id;
+    if (id && SETUP_FIELDS[id]) {
+      S.settings.shop[SETUP_FIELDS[id]] = String(ev.target.value || '');
+    }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter') return;
+    var id = ev.target && ev.target.id;
+    if (!id || !SETUP_FIELDS[id]) return;
+    ev.preventDefault();
+    if (setupStep === 3) ACT.setupFinish(); else ACT.setupNext();
+  });
+
   ACT.setupType = function (btn) {
     S.settings.btype = btn.getAttribute('data-type');
     save();
@@ -601,16 +626,30 @@
       if (!S.settings.btype) S.settings.btype = 'kirana';
       setupStep = 2;
       setupErr = '';
+      setupErrField = '';
       save();
       render();
       return;
     }
     if (setupStep === 2) {
-      var name = ($('#fShop') || {}).value || '';
-      name = name.trim();
-      if (!name) { setupErr = t('shopName') + ' — ' + t('required'); render(); return; }
-      var upi = (($('#fUpi') || {}).value || '').trim();
-      if (upi && upi.indexOf('@') < 0) { setupErr = t('upiId') + ' — ' + t('upiHint'); render(); return; }
+      captureSetupFields();
+      var name = String(S.settings.shop.name || '').trim();
+      if (!name) {
+        setupErrField = 'name';
+        setupErr = t('shopName') + ' ' + t('required');
+        render();
+        focusSetupField('fShop');
+        return;
+      }
+      var upi = String(S.settings.shop.upi || '').trim();
+      if (upi && upi.indexOf('@') < 0) {
+        setupErrField = 'upi';
+        setupErr = t('upiId') + ' — ' + t('upiHint');
+        render();
+        focusSetupField('fUpi');
+        return;
+      }
+      setupErrField = '';
       S.settings.shop = {
         name: name,
         owner: (($('#fOwner') || {}).value || '').trim(),
@@ -641,8 +680,17 @@
     toast(t('saved'));
   };
 
+  function focusSetupField(id) {
+    setTimeout(function () {
+      var f = document.getElementById(id);
+      if (!f) return;
+      try { f.scrollIntoView({ block: 'center' }); } catch (e) { f.scrollIntoView(); }
+      try { f.focus(); } catch (e) {}
+    }, 80);
+  }
+
   ACT.setupBack = function () {
-    if (setupStep > 1) { setupStep -= 1; setupErr = ''; render(); }
+    if (setupStep > 1) { setupStep -= 1; setupErr = ''; setupErrField = ''; render(); }
   };
 
   ACT.setupFinish = function () {
