@@ -802,3 +802,11 @@ html[data-theme='dark'] .card-hero {
   box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .14);
 }
 html[data-theme='dark'] .hero-amount { color: #FBF7EE; }
+
+/* billing: item picker scrolls in its own pane so cart + total stay visible */
+#view .itemgrid { max-height: min(44vh, 400px); overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; padding-bottom: 2px; }
+#view .itemgrid::-webkit-scrollbar { width: 4px; }
+#view .itemgrid::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 99px; }
+.has-totalbar .cart { padding-bottom: 4px; }
+
+/* build 2 */
