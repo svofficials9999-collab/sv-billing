@@ -562,6 +562,17 @@
     fatal('App error: ' + ((r && r.message) || r || 'unknown'), 'tap Reload');
   });
 
+  // the tab bar's real height changes with font size and safe area, so measure it
+  function syncHeights() {
+    try {
+      var tb = document.getElementById('tabbar');
+      var h = tb && !tb.hidden ? Math.round(tb.getBoundingClientRect().height) : 0;
+      document.documentElement.style.setProperty('--tabbar-h', (h || 0) + 'px');
+    } catch (e) {}
+  }
+  window.addEventListener('resize', syncHeights);
+  window.addEventListener('orientationchange', syncHeights);
+
   function applyChrome() {
     try { document.documentElement.setAttribute('data-print', S.settings.printSize || '58'); } catch (e) {}
     var dark = S.settings.theme === 'dark';
@@ -623,6 +634,7 @@
     var showTabs = !!TAB_ROUTES[r.name];
     var tabbar = $('#tabbar');
     if (tabbar) tabbar.hidden = !showTabs;
+    syncHeights();
     var view = $('#view');
     view.classList.toggle('no-tabs', !showTabs);
     var back = $('#backBtn');
@@ -645,6 +657,8 @@
     });
     if (screen.after) { try { screen.after(r.param); } catch (e) { console.error(e); } }
     applyChrome();
+    syncHeights();
+    setTimeout(syncHeights, 60);
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }
   }
 
