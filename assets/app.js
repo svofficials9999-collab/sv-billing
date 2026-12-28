@@ -168,6 +168,11 @@
     en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     te: ['ఆది', 'సోమ', 'మంగళ', 'బుధ', 'గురు', 'శుక్ర', 'శని']
   };
+  function itemsLabel(c) {
+    var k = n(c);
+    if (lang() === 'te') return k + ' ' + (k === 1 ? 'వస్తువు' : 'వస్తువులు');
+    return k + ' ' + (k === 1 ? 'item' : 'items');
+  }
   function dayLabel(key) {
     var p = String(key).split('-');
     var y = Number(p[0]), mo = Number(p[1]), da = Number(p[2]);
@@ -645,7 +650,7 @@
             var badge = mode === 'credit' ? 'danger' : mode === 'split' ? 'gold' : mode === 'upi' ? 'gold' : 'ok';
             return '<button class="lrow" data-act="openBill" data-id="' + esc(b.id) + '">' +
               '<span class="avatar">' + esc((b.customerName || t('bill')).slice(0, 1).toUpperCase()) + '</span>' +
-              '<span class="lmain"><b>' + esc(b.customerName || ((b.items || []).length + ' ' + t('itemsCount'))) + '</b>' +
+              '<span class="lmain"><b>' + esc(b.customerName || itemsLabel((b.items || []).length)) + '</b>' +
               '<small>' + esc(timeLabel(b.ts)) + ' · ' + esc((b.items || []).length + ' ' + t('itemsCount')) + ' · ' + esc(t(mode === 'credit' ? 'onCredit' : mode)) + '</small></span>' +
               '<span class="lend">' + esc(money(b.total)) + '<small>' + esc('#' + b.no) + '</small></span>' +
               '</button>';
@@ -1869,7 +1874,7 @@
         (bills.length ? '<div class="list">' + bills.map(function (b) {
           return '<button class="lrow" data-act="openBill" data-id="' + esc(b.id) + '">' +
             '<span class="avatar">#' + esc(b.no) + '</span>' +
-            '<span class="lmain"><b>' + esc(b.customerName || ((b.items || []).length + ' ' + t('itemsCount'))) + '</b>' +
+            '<span class="lmain"><b>' + esc(b.customerName || itemsLabel((b.items || []).length)) + '</b>' +
             '<small>' + esc(timeLabel(b.ts) + ' · ' + t(b.pay && b.pay.mode === 'credit' ? 'onCredit' : (b.pay ? b.pay.mode : 'cash'))) + '</small></span>' +
             '<span class="lend num">' + esc(money(b.total)) + '</span></button>';
         }).join('') + '</div>' : '<div class="empty"><b>' + esc(t('noBills')) + '</b></div>') +
