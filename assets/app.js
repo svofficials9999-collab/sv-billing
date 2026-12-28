@@ -243,6 +243,17 @@
       .sort(function (a, b) { return TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b); });
   }
 
+  var TYPE_GST = {
+    kirana: 5, provision: 5, dairy: 0, fruit: 0, veg: 0, poultry: 0, bakery: 5, sweets: 5,
+    restaurant: 5, tea: 5, icecream: 18, pan: 28,
+    medical: 12, optician: 12, salon: 18, cosmetics: 18,
+    hardware: 18, electrical: 18, paint: 18, tiles: 18, fertiliser: 5,
+    cloth: 5, footwear: 5, stationery: 12, gift: 18, jewellery: 5,
+    mobile: 18, electronics: 18, autospares: 28, furniture: 18
+  };
+  function typeGst(key) { return TYPE_GST[key] != null ? TYPE_GST[key] : 0; }
+  var GST_RATES = [0, 5, 12, 18, 28];
+
   function typeMetaFor(key) { return TYPES[key] || TYPES.kirana; }
   var DECIMAL_UNITS = { kg: 1, g: 1, l: 1, ml: 1, metre: 1, m: 1, ft: 1, sqft: 1 };
 
@@ -301,6 +312,16 @@
       whatYouSell: 'What do you sell?', pickHint: 'Tick the items you sell. Change any rate now or later.',
       addOwn: 'Add your own item', ownItemName: 'Item name', ticked: 'ticked',
       noneTicked: 'Nothing ticked. You can tick items, or add them later from Items.',
+      gstin: 'GSTIN', gstType: 'GST type', gstOff: 'No GST', gstRegular: 'GST bill', gstComposition: 'Composition',
+      gstBill: 'GST bill', gstRate: 'GST rate', hsn: 'HSN code', taxable: 'Taxable value', cgst: 'CGST', sgst: 'SGST',
+      taxInvoice: 'TAX INVOICE', billOfSupply: 'BILL OF SUPPLY',
+      compositionLine: 'Composition taxable person, not eligible to collect tax on supplies',
+      gstSummary: 'GST summary', ratesInclusive: 'Rates include GST', gstMissing: 'Enter your GSTIN in Settings to print a GST bill',
+      counter: 'Counter', counterName: 'Counter name', counterPrefix: 'Bill number prefix',
+      exportDay: 'Send this day to another counter', importDay: 'Import another counter file',
+      combinedDay: 'Both counters together', otherCounters: 'Other counters', counterSaved: 'Counter saved',
+      gstinBad: 'GSTIN must be 15 characters, like 36ABCDE1234F1Z5', state: 'State', dayFileBad: 'That file is not a counter file', importedDay: 'Counter file imported',
+      ofTotal: 'of', thisCounter: 'This counter', noGst: 'No GST bills today',
       cashAfter: 'Cash after expenses', stockHintItem: 'Optional. Bills reduce it; you can add stock here.'
     },
     te: {
@@ -356,6 +377,16 @@
       whatYouSell: 'మీరు ఏమి అమ్ముతారు?', pickHint: 'మీరు అమ్మే వస్తువులను టిక్ చేయండి. ధరలు ఇప్పుడే లేదా తరువాత మార్చుకోవచ్చు.',
       addOwn: 'మీ వస్తువు జోడించు', ownItemName: 'వస్తువు పేరు', ticked: 'టిక్ అయ్యాయి',
       noneTicked: 'ఏదీ టిక్ చేయలేదు. టిక్ చేయండి, లేదా తరువాత వస్తువుల్లో జోడించండి.',
+      gstin: 'జీఎస్‌టీ నంబర్ (GSTIN)', gstType: 'జీఎస్‌టీ రకం', gstOff: 'జీఎస్‌టీ లేదు', gstRegular: 'జీఎస్‌టీ బిల్లు', gstComposition: 'కంపోజిషన్',
+      gstBill: 'జీఎస్‌టీ బిల్లు', gstRate: 'జీఎస్‌టీ శాతం', hsn: 'హెచ్‌ఎస్‌ఎన్ కోడ్', taxable: 'పన్ను విలువ', cgst: 'సీజీఎస్‌టీ', sgst: 'ఎస్‌జీఎస్‌టీ',
+      taxInvoice: 'ట్యాక్స్ ఇన్‌వాయిస్', billOfSupply: 'బిల్ ఆఫ్ సప్లై',
+      compositionLine: 'కంపోజిషన్ పన్ను చెల్లించే వ్యక్తి, ఈ సరుకుపై పన్ను వసూలు చేయరాదు',
+      gstSummary: 'జీఎస్‌టీ సారాంశం', ratesInclusive: 'ధరల్లో జీఎస్‌టీ కలిపి ఉంది', gstMissing: 'జీఎస్‌టీ బిల్లు కోసం సెట్టింగ్స్‌లో జీఎస్‌టీ నంబర్ పెట్టండి',
+      counter: 'కౌంటర్', counterName: 'కౌంటర్ పేరు', counterPrefix: 'బిల్లు నంబర్ ముందు అక్షరాలు',
+      exportDay: 'ఈ రోజు ఇతర కౌంటర్‌కు పంపు', importDay: 'ఇతర కౌంటర్ ఫైల్ తీసుకో',
+      combinedDay: 'రెండు కౌంటర్లు కలిపి', otherCounters: 'ఇతర కౌంటర్లు', counterSaved: 'కౌంటర్ సేవ్ అయింది',
+      gstinBad: 'జీఎస్‌టీ నంబర్ 15 అక్షరాలు ఉండాలి, ఉదా: 36ABCDE1234F1Z5', state: 'రాష్ట్రం', dayFileBad: 'ఇది కౌంటర్ ఫైల్ కాదు', importedDay: 'కౌంటర్ ఫైల్ తీసుకున్నాం',
+      ofTotal: 'లో', thisCounter: 'ఈ కౌంటర్', noGst: 'ఈరోజు జీఎస్‌టీ బిల్లులు లేవు',
       cashAfter: 'ఖర్చుల తర్వాత నగదు', stockHintItem: 'ఐచ్ఛికం. బిల్లు వేస్తే తగ్గుతుంది. ఇక్కడ నిల్వ జోడించవచ్చు.'
     }
   };
@@ -446,9 +477,10 @@
       settings: {
         lang: 'en', theme: 'light', btype: 'kirana',
         shop: { name: '', owner: '', phone: '', address: '', upi: '', gstin: '' },
-        billPrefix: 'INV', onboarded: false, lowStock: 5, printSize: '58'
+        billPrefix: 'INV', onboarded: false, lowStock: 5, printSize: '58',
+        gstMode: 'off', counterName: 'Counter 1', counterPrefix: 'C1', counterId: uid('ct')
       },
-      items: [], bills: [], customers: [], ledger: [], rates: {}, expenses: [],
+      items: [], bills: [], customers: [], ledger: [], rates: {}, expenses: [], counterDays: {},
       counters: { bill: 0, order: 0 },
       meta: { created: Date.now(), updated: Date.now() }
     };
@@ -468,6 +500,11 @@
       d.customers = Array.isArray(d.customers) ? d.customers : [];
       d.ledger = Array.isArray(d.ledger) ? d.ledger : [];
       d.expenses = Array.isArray(d.expenses) ? d.expenses : [];
+      d.counterDays = d.counterDays && typeof d.counterDays === 'object' ? d.counterDays : {};
+      if (!d.settings.counterId) d.settings.counterId = uid('ct');
+      if (!d.settings.counterName) d.settings.counterName = 'Counter 1';
+      if (!d.settings.counterPrefix) d.settings.counterPrefix = 'C1';
+      if (!d.settings.gstMode) d.settings.gstMode = 'off';
       d.rates = d.rates && typeof d.rates === 'object' ? d.rates : {};
       d.counters = Object.assign(base.counters, d.counters || {});
       d.meta = Object.assign(base.meta, d.meta || {});
@@ -538,7 +575,8 @@
     if (brand) brand.textContent = shop.name || 'SV Prime Billing';
     if (sub) {
       var typeLabel = S.settings.btype && TYPES[S.settings.btype] ? TYPES[S.settings.btype][lang()] : '';
-      sub.textContent = typeLabel || 'Data on this phone';
+      var ctr = S.settings.counterName ? (S.settings.counterName + (S.settings.counterPrefix ? ' · ' + S.settings.counterPrefix : '')) : '';
+      sub.textContent = [typeLabel, ctr].filter(Boolean).join(' · ') || 'Data on this phone';
     }
     var langTag = $('#langBtn .lang-tag');
     if (langTag) langTag.textContent = lang() === 'te' ? 'EN' : 'తె';
@@ -726,7 +764,8 @@
     return meta.quick.map(function (name, i) {
       return {
         id: uid('it'), name: name, nameTe: '', price: prices[i] || 0,
-        unit: meta.unit, mrp: 0, code: '', category: '', fav: true, created: Date.now()
+        unit: meta.unit, mrp: 0, code: '', category: '', fav: true, created: Date.now(),
+        gst: typeGst(typeKey), hsn: ''
       };
     });
   }
@@ -971,7 +1010,8 @@
       have[k] = 1;
       S.items.push({
         id: uid('it'), name: x.name, nameTe: '', price: round2(x.price),
-        unit: meta.unit, mrp: 0, code: '', category: '', fav: true, created: Date.now(), stock: null
+        unit: meta.unit, mrp: 0, code: '', category: '', fav: true, created: Date.now(), stock: null,
+        gst: typeGst(S.settings.btype || 'kirana'), hsn: ''
       });
     });
   }
@@ -1306,6 +1346,15 @@
         ? '<div class="field"><span>' + esc(t('serial')) + '</span>' +
           '<input class="input" id="itSerial" value="' + esc(it.serial || '') + '" inputmode="numeric" placeholder="356789012345678"></div>'
         : '') +
+      '<div class="inline-2">' +
+      '<div class="field"><span>' + esc(t('gstRate')) + '</span>' +
+      '<select class="input" id="itGst">' + GST_RATES.map(function (r) {
+        var cur = it.gst != null ? n(it.gst) : typeGst(S.settings.btype || 'kirana');
+        return '<option value="' + r + '"' + (n(cur) === r ? ' selected' : '') + '>' + r + '%</option>';
+      }).join('') + '</select></div>' +
+      '<div class="field"><span>' + esc(t('hsn')) + '</span>' +
+      '<input class="input" id="itHsn" value="' + esc(it.hsn || '') + '" inputmode="numeric" placeholder="' + esc('0401') + '"></div>' +
+      '</div>' +
       '<div class="field"><span>' + esc(t('stockOptional')) + '</span>' +
       '<input class="input" id="itStock" type="number" inputmode="decimal" step="1" value="' + esc(it.stock == null ? '' : it.stock) + '" placeholder="">' +
       '<p class="input-hint">' + esc(t('stockHintItem')) + '</p></div>' +
@@ -1335,6 +1384,9 @@
       var key = { itBatch: 'batch', itExpiry: 'expiry', itSize: 'size', itColor: 'color', itSerial: 'serial' }[id];
       payload[key] = String(node.value || '').trim();
     });
+    var gstNode = document.getElementById('itGst');
+    payload.gst = gstNode ? n(gstNode.value) : typeGst(S.settings.btype || 'kirana');
+    payload.hsn = (($('#itHsn') || {}).value || '').trim();
     var stockNode = document.getElementById('itStock');
     payload.stock = stockNode && String(stockNode.value).trim() !== '' ? round2(stockNode.value) : null;
     if (id) {
@@ -1419,6 +1471,36 @@
   }
 
   var billDisc = 0;
+  var billGst = true;
+
+  function gstOn() {
+    return (S.settings.gstMode === 'regular') && String((S.settings.shop || {}).gstin || '').trim() !== '' && billGst;
+  }
+
+  // rates are tax-inclusive: tax is carved out of the amount, not added on top
+  function gstRows() {
+    var t = cartTotals();
+    var factor = t.sub > 0 ? round2((t.sub - t.disc) / t.sub) : 0;
+    var byRate = {};
+    cart.forEach(function (l) {
+      var amount = round2(n(l.price) * n(l.qty) * factor);
+      var rate = n(l.gst) || 0;
+      if (!byRate[rate]) byRate[rate] = { rate: rate, gross: 0 };
+      byRate[rate].gross = round2(byRate[rate].gross + amount);
+    });
+    var rows = Object.keys(byRate).map(function (k) {
+      var r = byRate[k];
+      var taxable = round2(r.gross / (1 + r.rate / 100));
+      var tax = round2(r.gross - taxable);
+      var c = round2(tax / 2);
+      return { rate: r.rate, gross: r.gross, taxable: taxable, cgst: c, sgst: round2(tax - c), tax: tax };
+    }).filter(function (r) { return r.gross > 0; }).sort(function (a, b) { return a.rate - b.rate; });
+    var taxable = round2(rows.reduce(function (a, r) { return a + r.taxable; }, 0));
+    var cgst = round2(rows.reduce(function (a, r) { return a + r.cgst; }, 0));
+    var sgst = round2(rows.reduce(function (a, r) { return a + r.sgst; }, 0));
+    return { rows: rows, taxable: taxable, cgst: cgst, sgst: sgst, total: t.total };
+  }
+
   function cartTotals() {
     var sub = 0;
     cart.forEach(function (l) { sub += round2(n(l.price) * n(l.qty)); });
@@ -1448,7 +1530,9 @@
     } else {
       cart.push({
         itemId: item.id, name: item.name, unit: item.unit || typeMeta().unit,
-        price: price, qty: round2(qty), extra: itemExtra(item)
+        price: price, qty: round2(qty), extra: itemExtra(item),
+        gst: item.gst != null ? n(item.gst) : typeGst(S.settings.btype || 'kirana'),
+        hsn: item.hsn || ''
       });
     }
     save();
@@ -1464,9 +1548,16 @@
       var board = S.rates[dayKey()] || {};
       var missingRates = isVeg ? S.items.filter(function (it) { return board[it.id] == null; }).length : 0;
 
+      var billNoText = (S.settings.counterPrefix || 'C1') + '-' + (S.counters.bill + 1);
       var head = '<div class="row between"><div><h1 class="page-title">' + esc(t('newBill')) + '</h1>' +
-        '<p class="page-sub">' + esc(meta[lang()]) + ' · ' + esc(dayLabel(dayKey())) + '</p></div>' +
-        '<span class="badge brand">' + esc('#' + (S.counters.bill + 1)) + '</span></div>';
+        '<p class="page-sub">' + esc(meta[lang()]) + ' · ' + esc(S.settings.counterName || '') + ' · ' + esc(dayLabel(dayKey())) + '</p></div>' +
+        '<span class="badge brand">' + esc(billNoText) + '</span></div>' +
+        (S.settings.gstMode === 'regular'
+          ? '<div class="chiprow" style="margin-top:10px">' +
+            '<button class="chip" data-act="toggleGst" aria-pressed="' + (gstOn() ? 'true' : 'false') + '">' + esc(t('gstBill')) + '</button>' +
+            (String((S.settings.shop || {}).gstin || '').trim() ? '' : '<span class="small muted" style="align-self:center">' + esc(t('gstMissing')) + '</span>') +
+            '</div>'
+          : '');
 
       var restCtx = isRest
         ? '<div class="chiprow" style="margin-top:12px">' +
@@ -1581,6 +1672,8 @@
     closeSheet();
     render();
   };
+
+  ACT.toggleGst = function () { billGst = !billGst; render(); };
 
   ACT.setKind = function (btn) {
     billCtx.kind = btn.getAttribute('data-kind');
@@ -1998,6 +2091,15 @@
       subtotal: totals.sub,
       discount: totals.disc,
       roundOff: totals.round,
+      noText: (S.settings.counterPrefix || 'C1') + '-' + S.counters.bill,
+      counter: S.settings.counterName || '',
+      gst: (function () {
+        var g = gstRows();
+        return {
+          on: gstOn(), mode: S.settings.gstMode, gstin: (S.settings.shop || {}).gstin || '',
+          rows: g.rows, taxable: g.taxable, cgst: g.cgst, sgst: g.sgst
+        };
+      })(),
       total: total,
       pay: pay,
       mode: pay.mode,
@@ -2057,17 +2159,37 @@
     var upiTotal = n(p.upi);
     var qr = upiTotal > 0 ? qrSvg(upiUri(upiTotal, 'Bill ' + bill.no), 150) : '';
 
+    var g = bill.gst || {};
+    var isGst = !!g.on && !!String(g.gstin || '').trim();
+    var isComp = bill.gst && bill.gst.mode === 'composition';
+    var title = isGst ? t('taxInvoice') : (isComp ? t('billOfSupply') : '');
+    var gstBlock = isGst
+      ? '<table class="gtab"><thead><tr><th>' + esc(t('gstRate')) + '</th><th class="r">' + esc(t('taxable')) + '</th><th class="r">' + esc(t('cgst')) + '</th><th class="r">' + esc(t('sgst')) + '</th></tr></thead><tbody>' +
+        (g.rows || []).map(function (r) {
+          return '<tr><td>' + r.rate + '%</td><td class="r num">' + esc(money(r.taxable)) + '</td>' +
+            '<td class="r num">' + esc(money(r.cgst)) + '</td><td class="r num">' + esc(money(r.sgst)) + '</td></tr>';
+        }).join('') +
+        '<tr><td><b>' + esc(t('total')) + '</b></td><td class="r num"><b>' + esc(money(g.taxable)) + '</b></td>' +
+        '<td class="r num"><b>' + esc(money(g.cgst)) + '</b></td><td class="r num"><b>' + esc(money(g.sgst)) + '</b></td></tr>' +
+        '</tbody></table>' +
+        '<div class="rmeta" style="border-bottom:0"><span>' + esc(t('ratesInclusive')) + '</span><span></span></div>'
+      : '';
+
     return '<div class="receipt">' +
+      (isComp ? '<div class="gstnote">' + esc(t('compositionLine')) + '</div>' : '') +
+      (title ? '<div class="rtitle">' + esc(title) + '</div>' : '') +
       '<div class="rhead"><b>' + esc(shop.name || '') + '</b>' +
       '<small>' + esc([shop.address, shop.phone].filter(Boolean).join(' · ')) + '</small>' +
       (shop.upi ? '<small>' + esc(shop.upi) + '</small>' : '') +
+      (isGst || isComp ? '<small>' + esc(t('gstin') + ': ' + (g.gstin || shop.gstin || '')) + '</small>' : '') +
       '</div>' +
-      '<div class="rmeta"><span>' + esc(t('billNo') + ' #' + bill.no) + '</span>' +
+      '<div class="rmeta"><span>' + esc(t('billNo') + ' ' + (bill.noText || ('#' + bill.no))) + '</span>' +
       '<span>' + esc(timeLabel(bill.ts)) + ' · ' + esc(dayLabel(dayKey(bill.ts))) + '</span></div>' +
       (bill.table ? '<div class="rmeta"><span>' + esc(t('tableNo') + ' ' + bill.table) + '</span><span>' + esc(t('table')) + '</span></div>' : '') +
       (bill.kind === 'parcel' ? '<div class="rmeta"><span>' + esc(t('parcel')) + '</span><span></span></div>' : '') +
       '<table><thead><tr><th>' + esc(t('items')) + '</th><th class="r">' + esc(t('amount')) + '</th></tr></thead>' +
       '<tbody>' + rows + '</tbody></table>' +
+      gstBlock +
       (n(bill.discount) ? '<div class="rmeta" style="border-bottom:0"><span>' + esc(t('grossTotal')) + '</span><span>' + esc(money(bill.subtotal)) + '</span></div>' +
         '<div class="rmeta" style="border-bottom:0"><span>' + esc(t('discount')) + '</span><span>−' + esc(money(bill.discount)) + '</span></div>' : '') +
       (n(bill.roundOff) ? '<div class="rmeta"><span>' + esc(t('roundOff')) + '</span><span>' + esc(money(bill.roundOff)) + '</span></div>' : '') +
@@ -2148,6 +2270,12 @@
     });
     lines.push('');
     if (n(bill.discount)) lines.push(t('discount') + ': −' + money(bill.discount));
+    if (bill.gst && bill.gst.on) {
+      (bill.gst.rows || []).forEach(function (r) {
+        lines.push(r.rate + '% ' + t('taxable') + ' ' + money(r.taxable) + ' · ' + t('cgst') + ' ' + money(r.cgst) + ' · ' + t('sgst') + ' ' + money(r.sgst));
+      });
+      if (shop.gstin) lines.push(t('gstin') + ': ' + shop.gstin);
+    }
     lines.push(t('total') + ': *' + money(bill.total) + '*');
     var p = bill.pay || {};
     if (p.mode === 'split') lines.push(t('cash') + ' ' + money(p.cash) + ' + ' + t('upi') + ' ' + money(p.upi));
@@ -2430,6 +2558,56 @@
       });
       var top = Object.keys(itemMap).map(function (k) { return itemMap[k]; })
         .sort(function (a, b) { return b.amount - a.amount; }).slice(0, 5);
+      var imported = (S.counterDays[key] || {});
+      var others = Object.keys(imported).filter(function (id) { return id !== S.settings.counterId; })
+        .map(function (id) { return imported[id]; });
+      var combinedTotal = round2(d.total + others.reduce(function (a, o) { return a + n(o.total); }, 0));
+      var counterHtml =
+        '<div class="section-title">' + esc(t('counter')) + '</div>' +
+        '<div class="card">' +
+        '<div class="row between"><b>' + esc(S.settings.counterName || '') + '</b>' +
+        '<span class="badge brand">' + esc(S.settings.counterPrefix || '') + '</span></div>' +
+        '<div class="row between" style="margin-top:8px"><span class="small muted">' + esc(t('thisCounter')) + '</span>' +
+        '<b class="num">' + esc(money(d.total)) + '</b></div>' +
+        (others.length
+          ? others.map(function (o) {
+              return '<div class="row between" style="margin-top:4px"><span class="small muted">' + esc(o.name || t('otherCounters')) + '</span>' +
+                '<b class="num">' + esc(money(o.total)) + '</b></div>';
+            }).join('') +
+            '<div class="row between" style="margin-top:10px;border-top:1px dashed var(--line-strong);padding-top:10px">' +
+            '<b>' + esc(t('combinedDay')) + '</b><b class="num">' + esc(money(combinedTotal)) + '</b></div>'
+          : '') +
+        '</div>' +
+        '<div class="btn-row" style="margin-top:10px">' +
+        '<button class="btn btn-sm" data-act="exportDay">' + esc(t('exportDay')) + '</button>' +
+        '<label class="btn btn-sm" style="cursor:pointer">' + esc(t('importDay')) +
+        '<input type="file" id="dayFile" accept="application/json,.json" style="display:none"></label>' +
+        '</div>';
+
+      var gstBills = bills.filter(function (b) { return b.gst && b.gst.on; });
+      var gstRowsMap = {};
+      gstBills.forEach(function (b) {
+        (b.gst.rows || []).forEach(function (r) {
+          var k = String(r.rate);
+          if (!gstRowsMap[k]) gstRowsMap[k] = { rate: r.rate, taxable: 0, cgst: 0, sgst: 0 };
+          gstRowsMap[k].taxable = round2(gstRowsMap[k].taxable + n(r.taxable));
+          gstRowsMap[k].cgst = round2(gstRowsMap[k].cgst + n(r.cgst));
+          gstRowsMap[k].sgst = round2(gstRowsMap[k].sgst + n(r.sgst));
+        });
+      });
+      var gstList = Object.keys(gstRowsMap).map(function (k) { return gstRowsMap[k]; }).sort(function (a, b) { return a.rate - b.rate; });
+      var gstHtml = gstBills.length
+        ? '<div class="section-title">' + esc(t('gstSummary')) + '</div>' +
+          '<div class="card"><div class="list">' + gstList.map(function (r) {
+            return '<div class="lrow"><span class="lmain"><b>' + r.rate + '%</b><small>' + esc(t('taxable') + ' ' + money(r.taxable)) + '</small></span>' +
+              '<span class="lend num">' + esc(money(r.cgst)) + ' + ' + esc(money(r.sgst)) + '</span></div>';
+          }).join('') + '</div>' +
+          '<div class="row between" style="margin-top:10px"><span>' + esc(t('taxable')) + '</span><b class="num">' +
+          esc(money(gstList.reduce(function (a, r) { return a + r.taxable; }, 0))) + '</b></div>' +
+          '<div class="row between" style="margin-top:4px"><span>' + esc(t('cgst')) + ' + ' + esc(t('sgst')) + '</span><b class="num">' +
+          esc(money(gstList.reduce(function (a, r) { return a + r.cgst + r.sgst; }, 0))) + '</b></div></div>'
+        : '';
+
       var exp = S.expenses.filter(function (e) { return dayKey(e.ts) === key; }).sort(function (a, b) { return b.ts - a.ts; });
       var expTotal = round2(exp.reduce(function (a, e) { return a + n(e.amount); }, 0));
       var expHtml = (exp.length
@@ -2473,6 +2651,7 @@
         '</div>' +
         '<div class="bar"><i class="bcash" style="width:' + pct(d.cash) + '%"></i><i class="bupi" style="width:' + pct(d.upi) + '%"></i><i class="bcredit" style="width:' + pct(d.credit) + '%"></i></div>' +
 
+        counterHtml + gstHtml +
         '<div class="section-title">' + esc(t('expensesToday')) + '</div>' +
         expHtml +
         '<div class="section-title">' + esc(t('topItems')) + '</div>' +
@@ -2524,6 +2703,55 @@
     save(true);
     render();
   };
+
+  ACT.exportDay = function () {
+    var key = dayendKey || dayKey();
+    var d = dayTotals(key);
+    var bills = billsOfDay(key);
+    var gst = { taxable: 0, cgst: 0, sgst: 0, rows: [] };
+    bills.filter(function (b) { return b.gst && b.gst.on; }).forEach(function (b) {
+      gst.taxable = round2(gst.taxable + n(b.gst.taxable));
+      gst.cgst = round2(gst.cgst + n(b.gst.cgst));
+      gst.sgst = round2(gst.sgst + n(b.gst.sgst));
+    });
+    var payload = {
+      app: 'sv-prime-billing-day', version: APP_VERSION, day: key,
+      counterId: S.settings.counterId, counterName: S.settings.counterName || '',
+      total: round2(d.total), cash: round2(d.cash), upi: round2(d.upi), credit: round2(d.credit),
+      count: d.count, gst: gst, exported: new Date().toISOString()
+    };
+    var name = 'sv-billing-' + key + '-' + String(S.settings.counterPrefix || 'c1').toLowerCase() + '.json';
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1200);
+    toast(t('exportDone'));
+  };
+
+  document.addEventListener('change', function (ev) {
+    var el2 = ev.target;
+    if (!el2 || el2.id !== 'dayFile' || !el2.files || !el2.files[0]) return;
+    var file = el2.files[0];
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data = null;
+      try { data = JSON.parse(String(reader.result || '')); } catch (e) { data = null; }
+      if (!data || data.app !== 'sv-prime-billing-day' || !data.day || !data.counterId) { toast(t('dayFileBad')); return; }
+      if (data.counterId === S.settings.counterId) { toast(t('dayFileBad')); return; }
+      if (!S.counterDays[data.day]) S.counterDays[data.day] = {};
+      S.counterDays[data.day][data.counterId] = {
+        name: data.counterName || t('otherCounters'), total: round2(data.total),
+        cash: round2(data.cash), upi: round2(data.upi), credit: round2(data.credit),
+        count: n(data.count), gst: data.gst || null, at: Date.now()
+      };
+      save(true);
+      toast(t('importedDay'));
+      render();
+    };
+    reader.readAsText(file);
+  });
 
   ACT.dayPrev = function () {
     var key = dayendKey || dayKey();
@@ -2588,6 +2816,31 @@
         '</div>' +
         '</div>' +
 
+        '<div class="section-title">' + esc(t('gstType')) + '</div>' +
+        '<div class="card">' +
+        '<div class="field" style="margin-top:0"><span>' + esc(t('gstin')) + '</span>' +
+        '<input class="input" id="sGstin" value="' + esc(sh.gstin || '') + '" autocapitalize="characters" spellcheck="false" placeholder="36ABCDE1234F1Z5"></div>' +
+        '<div class="seg">' +
+        [['off', t('gstOff')], ['regular', t('gstRegular')], ['composition', t('gstComposition')]].map(function (o) {
+          return '<button data-act="setGstMode" data-mode="' + o[0] + '" aria-pressed="' + ((S.settings.gstMode || 'off') === o[0]) + '">' + esc(o[1]) + '</button>';
+        }).join('') +
+        '</div>' +
+        (sh.gstin ? '<p class="input-hint">' + esc(t('state') + ': ' + gstStateOf(sh.gstin)) + '</p>' : '') +
+        (S.settings.gstMode === 'composition' ? '<p class="input-hint">' + esc(t('compositionLine')) + '</p>' : '') +
+        '<button class="btn btn-primary btn-block btn-sm" style="margin-top:10px" data-act="saveGst">' + esc(t('save')) + '</button>' +
+        '</div>' +
+
+        '<div class="section-title">' + esc(t('counter')) + '</div>' +
+        '<div class="card">' +
+        '<div class="inline-2">' +
+        '<div class="field" style="margin-top:0"><span>' + esc(t('counterName')) + '</span>' +
+        '<input class="input" id="sCtrName" value="' + esc(S.settings.counterName || '') + '" placeholder="Counter 1"></div>' +
+        '<div class="field" style="margin-top:0"><span>' + esc(t('counterPrefix')) + '</span>' +
+        '<input class="input" id="sCtrPrefix" value="' + esc(S.settings.counterPrefix || '') + '" placeholder="C1" maxlength="4"></div>' +
+        '</div>' +
+        '<button class="btn btn-primary btn-block btn-sm" style="margin-top:10px" data-act="saveCounter">' + esc(t('save')) + '</button>' +
+        '</div>' +
+
         '<div class="section-title">' + esc(t('printSize')) + '</div>' +
         '<div class="seg">' +
         [['58', '58 mm'], ['80', '80 mm'], ['a5', 'A5'], ['a4', 'A4']].map(function (o) {
@@ -2640,6 +2893,54 @@
     save(true);
     render();
     toast(TYPES[S.settings.btype][lang()]);
+  };
+
+  var STATE_BY_CODE = {
+    '01': 'Jammu and Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh', '05': 'Uttarakhand',
+    '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan', '09': 'Uttar Pradesh', '10': 'Bihar', '11': 'Sikkim',
+    '12': 'Arunachal Pradesh', '13': 'Nagaland', '14': 'Manipur', '15': 'Mizoram', '16': 'Tripura',
+    '17': 'Meghalaya', '18': 'Assam', '19': 'West Bengal', '20': 'Jharkhand', '21': 'Odisha',
+    '22': 'Chhattisgarh', '23': 'Madhya Pradesh', '24': 'Gujarat', '26': 'Dadra and Nagar Haveli and Daman and Diu',
+    '27': 'Maharashtra', '29': 'Karnataka', '30': 'Goa', '31': 'Lakshadweep', '32': 'Kerala',
+    '33': 'Tamil Nadu', '34': 'Puducherry', '35': 'Andaman and Nicobar Islands', '36': 'Telangana',
+    '37': 'Andhra Pradesh', '38': 'Ladakh'
+  };
+  function gstStateOf(gstin) {
+    var code = String(gstin || '').slice(0, 2);
+    return STATE_BY_CODE[code] || '';
+  }
+  function validGstin(v) {
+    return /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z][Z][0-9A-Z]$/.test(String(v || '').toUpperCase());
+  }
+
+  ACT.setGstMode = function (btn) {
+    var mode = btn.getAttribute('data-mode');
+    var gstin = (($('#sGstin') || {}).value || '').trim().toUpperCase();
+    if (mode !== 'off' && gstin && !validGstin(gstin)) { toast(t('gstinBad')); return; }
+    S.settings.gstMode = mode;
+    if (gstin) S.settings.shop.gstin = gstin;
+    save(true);
+    render();
+  };
+
+  ACT.saveGst = function () {
+    var gstin = (($('#sGstin') || {}).value || '').trim().toUpperCase();
+    if (gstin && !validGstin(gstin)) { toast(t('gstinBad')); return; }
+    S.settings.shop.gstin = gstin;
+    if (!gstin) S.settings.gstMode = 'off';
+    save(true);
+    toast(t('saved'));
+    render();
+  };
+
+  ACT.saveCounter = function () {
+    var name = (($('#sCtrName') || {}).value || '').trim() || 'Counter 1';
+    var prefix = (($('#sCtrPrefix') || {}).value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4) || 'C1';
+    S.settings.counterName = name;
+    S.settings.counterPrefix = prefix;
+    save(true);
+    toast(t('counterSaved'));
+    render();
   };
 
   ACT.setPrint = function (btn) {
