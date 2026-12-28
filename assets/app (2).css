@@ -808,3 +808,8 @@ html[data-theme='dark'] .hero-amount { color: #FBF7EE; }
 #view .itemgrid::-webkit-scrollbar { width: 4px; }
 #view .itemgrid::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 99px; }
 .has-totalbar .cart { padding-bottom: 4px; }
+
+/* build 2 */
+
+/* build 3: no dead space under the total bar */
+.has-totalbar { padding-bottom: 0; }
