@@ -2571,7 +2571,8 @@
         '<b class="num">' + esc(money(d.total)) + '</b></div>' +
         (others.length
           ? others.map(function (o) {
-              return '<div class="row between" style="margin-top:4px"><span class="small muted">' + esc(o.name || t('otherCounters')) + '</span>' +
+              return '<div class="row between" style="margin-top:4px"><span class="small muted">' +
+                esc((o.name || t('otherCounters')) + (o.prefix ? ' · ' + o.prefix : '')) + '</span>' +
                 '<b class="num">' + esc(money(o.total)) + '</b></div>';
             }).join('') +
             '<div class="row between" style="margin-top:10px;border-top:1px dashed var(--line-strong);padding-top:10px">' +
@@ -2717,6 +2718,7 @@
     var payload = {
       app: 'sv-prime-billing-day', version: APP_VERSION, day: key,
       counterId: S.settings.counterId, counterName: S.settings.counterName || '',
+      counterPrefix: S.settings.counterPrefix || '',
       total: round2(d.total), cash: round2(d.cash), upi: round2(d.upi), credit: round2(d.credit),
       count: d.count, gst: gst, exported: new Date().toISOString()
     };
@@ -2742,7 +2744,7 @@
       if (data.counterId === S.settings.counterId) { toast(t('dayFileBad')); return; }
       if (!S.counterDays[data.day]) S.counterDays[data.day] = {};
       S.counterDays[data.day][data.counterId] = {
-        name: data.counterName || t('otherCounters'), total: round2(data.total),
+        name: data.counterName || t('otherCounters'), prefix: data.counterPrefix || '', total: round2(data.total),
         cash: round2(data.cash), upi: round2(data.upi), credit: round2(data.credit),
         count: n(data.count), gst: data.gst || null, at: Date.now()
       };
