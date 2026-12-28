@@ -160,13 +160,23 @@
     var m = d.getMonth() + 1, day = d.getDate();
     return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
   }
+  var MONTHS = {
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    te: ['జనవరి', 'ఫిబ్రవరి', 'మార్చి', 'ఏప్రిల్', 'మే', 'జూన్', 'జూలై', 'ఆగస్టు', 'సెప్టెంబర్', 'అక్టోబర్', 'నవంబర్', 'డిసెంబర్']
+  };
+  var WEEKDAYS = {
+    en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    te: ['ఆది', 'సోమ', 'మంగళ', 'బుధ', 'గురు', 'శుక్ర', 'శని']
+  };
   function dayLabel(key) {
     var p = String(key).split('-');
-    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-    try {
-      return d.toLocaleDateString(lang() === 'te' ? 'te-IN' : 'en-IN',
-        { weekday: 'short', day: 'numeric', month: 'long' });
-    } catch (e) { return key; }
+    var y = Number(p[0]), mo = Number(p[1]), da = Number(p[2]);
+    if (!y || !mo || !da) return String(key);
+    var d = new Date(y, mo - 1, da);
+    var L = lang();
+    var month = (MONTHS[L] || MONTHS.en)[d.getMonth()];
+    var wd = (WEEKDAYS[L] || WEEKDAYS.en)[d.getDay()];
+    return L === 'te' ? (da + ' ' + month + ', ' + wd) : (wd + ', ' + da + ' ' + month);
   }
   function timeLabel(ts) {
     try {
