@@ -876,3 +876,64 @@ html[data-theme='dark'] .storebar { color: var(--gold); }
 /* setup: group chips wrap so every group is visible without scrolling */
 .view .chiprow { flex-wrap: wrap; overflow-x: visible; }
 .view .chiprow .chip { flex: 0 0 auto; }
+
+/* discount row above the total bar */
+.discrow { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; padding: 0 2px; flex-wrap: wrap; }
+.discrow .dl { display: flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--muted); }
+.discrow .dl b { color: inherit; font-size: 14px; color: var(--fg, currentColor); }
+.discrow .dl.disc b { color: var(--danger); }
+.discrow .btn { margin-left: auto; }
+
+/* low stock */
+.lowcard { display: block; width: 100%; text-align: left; border-color: color-mix(in srgb, var(--danger) 26%, var(--line)); }
+.lend small.stock-low { color: var(--gold-ink); }
+.lend small.stock-out { color: var(--danger); }
+
+/* print widths: 58 mm (default), 80 mm, A5, A4 */
+@media print {
+  html[data-print='80'] .receipt, html[data-print='80'] #printArea .receipt {
+    width: 72mm; max-width: 72mm; font-size: 9.4pt; }
+  html[data-print='80'] .receipt .rhead b { font-size: 12.5pt; }
+  html[data-print='80'] .receipt table td { font-size: 9pt; }
+  html[data-print='80'] .receipt .rtot b { font-size: 15pt; }
+  html[data-print='80'] .receipt .qrbox { width: 42mm; margin: 3mm auto 0; }
+  html[data-print='80'] .receipt .qrbox svg, html[data-print='80'] .receipt .qrbox canvas, html[data-print='80'] .receipt .qrbox img { width: 42mm !important; max-width: 42mm !important; }
+
+  html[data-print='a5'] .receipt, html[data-print='a5'] #printArea .receipt {
+    width: 130mm; max-width: 130mm; font-size: 10.5pt; line-height: 1.45; }
+  html[data-print='a5'] .receipt .rhead b { font-size: 15pt; }
+  html[data-print='a5'] .receipt .rhead small { font-size: 9pt; }
+  html[data-print='a5'] .receipt .rmeta, html[data-print='a5'] .receipt .rfoot { font-size: 9pt; }
+  html[data-print='a5'] .receipt table th { font-size: 8.5pt; }
+  html[data-print='a5'] .receipt table td { font-size: 10pt; padding: 3pt 0; }
+  html[data-print='a5'] .receipt .rextra, html[data-print='a5'] .receipt .rsub { font-size: 8.5pt; }
+  html[data-print='a5'] .receipt .rtot b { font-size: 17pt; }
+  html[data-print='a5'] .receipt .qrbox { width: 40mm; margin: 4mm auto 0; }
+  html[data-print='a5'] .receipt .qrbox svg, html[data-print='a5'] .receipt .qrbox canvas, html[data-print='a5'] .receipt .qrbox img { width: 40mm !important; max-width: 40mm !important; }
+  html[data-print='a5'] .receipt .upi-id { font-size: 9pt; }
+
+  html[data-print='a4'] .receipt, html[data-print='a4'] #printArea .receipt {
+    width: 170mm; max-width: 170mm; font-size: 12pt; line-height: 1.5; }
+  html[data-print='a4'] .receipt .rhead b { font-size: 18pt; }
+  html[data-print='a4'] .receipt .rhead small { font-size: 10.5pt; }
+  html[data-print='a4'] .receipt .rmeta, html[data-print='a4'] .receipt .rfoot { font-size: 10.5pt; }
+  html[data-print='a4'] .receipt table th { font-size: 9.5pt; }
+  html[data-print='a4'] .receipt table td { font-size: 11.5pt; padding: 4pt 0; }
+  html[data-print='a4'] .receipt .rextra, html[data-print='a4'] .receipt .rsub { font-size: 9.5pt; }
+  html[data-print='a4'] .receipt .rtot b { font-size: 20pt; }
+  html[data-print='a4'] .receipt .qrbox { width: 46mm; margin: 5mm auto 0; }
+  html[data-print='a4'] .receipt .qrbox svg, html[data-print='a4'] .receipt .qrbox canvas, html[data-print='a4'] .receipt .qrbox img { width: 46mm !important; max-width: 46mm !important; }
+  html[data-print='a4'] .receipt .upi-id { font-size: 10.5pt; }
+}
+
+/* setup: tick list of suggested items */
+.picklist { max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; }
+.picklist .pickrow { gap: 10px; }
+.tickbox { width: 30px; height: 30px; flex: none; border-radius: 9px; border: 1.5px solid var(--line-strong);
+  background: var(--surface-2); display: grid; place-items: center; color: transparent; cursor: pointer; }
+.tickbox.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.tickbox .ic { width: 16px; height: 16px; stroke-width: 2.6; }
+
+/* setup: the sticky action bar must never sit on top of the fields above it */
+.view-inner:has(.actionbar) { padding-bottom: 168px; }
+.picklist { max-height: none; overflow: visible; }

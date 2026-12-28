@@ -11,10 +11,11 @@
   /* ---------------------------------------------------------------- types */
   var GROUPS = [
     { key: 'daily', en: 'Daily needs', te: 'రోజువారీ సరుకులు' },
-    { key: 'food', en: 'Food', te: 'ఫుడ్' },
-    { key: 'health', en: 'Health', te: 'ఆరోగ్యం' },
-    { key: 'trade', en: 'Build & hardware', te: 'నిర్మాణం, హార్డ్‌వేర్' },
-    { key: 'retail', en: 'Retail & fashion', te: 'రిటైల్, ఫ్యాషన్' }
+    { key: 'food', en: 'Food & drink', te: 'ఫుడ్, డ్రింక్' },
+    { key: 'health', en: 'Health & care', te: 'ఆరోగ్యం, అందం' },
+    { key: 'build', en: 'Build & hardware', te: 'నిర్మాణం, హార్డ్‌వేర్' },
+    { key: 'retail', en: 'Retail & fashion', te: 'రిటైల్, ఫ్యాషన్' },
+    { key: 'trade', en: 'Electronics & auto', te: 'ఎలక్ట్రానిక్స్, ఆటో' }
   ];
 
   var TYPES = {
@@ -61,14 +62,14 @@
       prices: [420, 380, 460, 900, 480, 400, 360, 700]
     },
     tea: {
-      key: 'tea', group: 'daily', icon: 'i-cup', te: 'టీ · కాఫీ · జ్యూస్', en: 'Tea, coffee, juice',
+      key: 'tea', group: 'food', icon: 'i-cup', te: 'టీ · కాఫీ · జ్యూస్', en: 'Tea, coffee, juice',
       blurbEn: 'Cups and glasses', blurbTe: 'కప్పులు, గ్లాసులు',
       unit: 'glass', fields: ['price'], rateBoard: false,
       quick: ['Tea', 'Coffee', 'Filter coffee', 'Badam milk', 'Lime juice', 'Orange juice', 'Water bottle', 'Boost'],
       prices: [15, 25, 30, 40, 30, 50, 20, 40]
     },
     pan: {
-      key: 'pan', group: 'daily', icon: 'i-packet', te: 'పాన్ షాప్', en: 'Pan shop',
+      key: 'pan', group: 'food', icon: 'i-packet', te: 'పాన్ షాప్', en: 'Pan shop',
       blurbEn: 'Fast counter billing', blurbTe: 'వేగవంతమైన కౌంటర్ బిల్లింగ్',
       unit: 'pcs', fields: ['price'], rateBoard: false,
       quick: ['Cigarette', 'Gutka', 'Pan', 'Cool drink', 'Water', 'Chips', 'Chocolate', 'Match box'],
@@ -78,8 +79,9 @@
       key: 'restaurant', group: 'food', icon: 'i-food', te: 'రెస్టారెంట్ / హోటల్', en: 'Restaurant / hotel',
       blurbEn: 'Dine-in, parcel, kitchen slip', blurbTe: 'డైన్-ఇన్, పార్శిల్, కిచెన్ స్లిప్',
       unit: 'plate', fields: ['price', 'category'], rateBoard: false,
-      quick: ['Idli', 'Dosa', 'Veg Biryani', 'Chicken Biryani', 'Meals', 'Tea', 'Coffee', 'Curry'],
-      prices: [30, 45, 160, 220, 120, 15, 25, 90]
+      quick: ['Idli', 'Dosa', 'Vada', 'Puri', 'Meals', 'Veg biryani', 'Chicken biryani',
+        'Fried rice', 'Noodles', 'Veg curry', 'Chicken curry', 'Tea', 'Coffee', 'Cool drink'],
+      prices: [30, 50, 25, 60, 120, 180, 220, 150, 140, 120, 180, 15, 20, 25]
     },
     medical: {
       key: 'medical', group: 'health', icon: 'i-medicine', te: 'మెడికల్ షాప్', en: 'Medical / pharmacy',
@@ -89,21 +91,21 @@
       prices: [25, 30, 20, 22, 45, 15, 95, 180]
     },
     hardware: {
-      key: 'hardware', group: 'trade', icon: 'i-tools', te: 'హార్డ్‌వేర్ షాప్', en: 'Hardware',
+      key: 'hardware', group: 'build', icon: 'i-tools', te: 'హార్డ్‌వేర్ షాప్', en: 'Hardware',
       blurbEn: 'Pipes, fittings, tools', blurbTe: 'పైపులు, ఫిట్టింగులు, టూల్స్',
       unit: 'pcs', fields: ['price', 'unit'], rateBoard: false,
       quick: ['PVC pipe 1 in', 'Tap', 'Switch', 'Wire 1.5 mm', 'Nails 100 g', 'Hinge pair', 'Door lock', 'Paint brush'],
       prices: [120, 150, 60, 22, 40, 45, 320, 70]
     },
     electrical: {
-      key: 'electrical', group: 'trade', icon: 'i-bulb', te: 'ఎలక్ట్రికల్ షాప్', en: 'Electrical',
+      key: 'electrical', group: 'build', icon: 'i-bulb', te: 'ఎలక్ట్రికల్ షాప్', en: 'Electrical',
       blurbEn: 'Bulbs, wire, boards', blurbTe: 'బల్బులు, వైరు, బోర్డులు',
       unit: 'pcs', fields: ['price', 'unit'], rateBoard: false,
       quick: ['Bulb 9 W', 'Tube light', 'Fan regulator', 'Switch board', 'Wire 1.5 mm', 'MCB', 'Socket', 'Extension board'],
       prices: [90, 220, 180, 120, 24, 320, 60, 350]
     },
     tiles: {
-      key: 'tiles', group: 'trade', icon: 'i-tiles', te: 'టైల్స్ · శానిటరీ', en: 'Tiles / sanitary',
+      key: 'tiles', group: 'build', icon: 'i-tiles', te: 'టైల్స్ · శానిటరీ', en: 'Tiles / sanitary',
       blurbEn: 'Billing by square feet', blurbTe: 'చదరపు అడుగుల లెక్క',
       unit: 'sqft', fields: ['price', 'size'], rateBoard: false,
       quick: ['Floor tile 600x600', 'Wall tile', 'Vitrified tile', 'Grout 1 kg', 'Adhesive 20 kg', 'Wash basin', 'Tap', 'Sanitary ware'],
@@ -129,8 +131,117 @@
       unit: 'pair', fields: ['price', 'size', 'color'], rateBoard: false,
       quick: ['Chappal', 'Sports shoes', 'Sandal', 'School shoes', 'Socks', 'Belt', 'Slippers', 'Shoe polish'],
       prices: [250, 900, 450, 650, 80, 300, 180, 90]
+    },
+    provision: {
+      key: 'provision', group: 'daily', icon: 'i-box', te: 'ప్రొవిజన్, సూపర్ మార్కెట్', en: 'Provision / supermarket',
+      blurbEn: 'Bigger grocery, many items', blurbTe: 'పెద్ద కిరాణా, చాలా వస్తువులు',
+      unit: 'pcs', fields: ['price', 'mrp', 'unit', 'code'], rateBoard: false,
+      quick: ['Rice 25 kg', 'Sugar', 'Sunflower oil', 'Atta 10 kg', 'Toor dal', 'Salt', 'Biscuits', 'Detergent'],
+      prices: [1350, 45, 145, 420, 160, 25, 30, 110]
+    },
+    poultry: {
+      key: 'poultry', group: 'daily', icon: 'i-fish', te: 'చికెన్, చేపలు', en: 'Chicken & fish',
+      blurbEn: 'Meat and fish by weight', blurbTe: 'బరువు ప్రకారం చికెన్, చేపలు',
+      unit: 'kg', fields: ['price', 'unit'], rateBoard: true,
+      quick: ['Chicken', 'Chicken curry cut', 'Mutton', 'Fish', 'Prawns', 'Eggs'],
+      prices: [240, 260, 700, 320, 450, 7]
+    },
+    icecream: {
+      key: 'icecream', group: 'food', icon: 'i-ice', te: 'ఐస్ క్రీం పార్లర్', en: 'Ice cream parlour',
+      blurbEn: 'Scoops, cones, family packs', blurbTe: 'స్కూప్‌లు, కోన్‌లు, ఫ్యామిలీ ప్యాక్',
+      unit: 'pcs', fields: ['price', 'unit'], rateBoard: false,
+      quick: ['Vanilla scoop', 'Butterscotch scoop', 'Family pack', 'Cone', 'Kulfi', 'Falooda'],
+      prices: [40, 45, 260, 35, 40, 80]
+    },
+    optician: {
+      key: 'optician', group: 'health', icon: 'i-glasses', te: 'కళ్లద్దాల షాప్', en: 'Optician',
+      blurbEn: 'Lenses, frames, repairs', blurbTe: 'లెన్స్‌లు, ఫ్రేమ్‌లు, మరమ్మతులు',
+      unit: 'pcs', fields: ['price', 'unit'], rateBoard: false,
+      quick: ['Single vision lens', 'Bifocal lens', 'Frame', 'Sunglasses', 'Lens cleaning', 'Spectacle repair'],
+      prices: [700, 1500, 900, 1200, 50, 100]
+    },
+    salon: {
+      key: 'salon', group: 'health', icon: 'i-scissors', te: 'సెలూన్, బ్యూటీ పార్లర్', en: 'Salon / beauty',
+      blurbEn: 'Haircut, shave, facial', blurbTe: 'హెయిర్ కట్, షేవ్, ఫేషియల్',
+      unit: 'service', fields: ['price', 'unit'], rateBoard: false,
+      quick: ['Hair cut', 'Shave', 'Beard trim', 'Facial', 'Hair colour', 'Head massage'],
+      prices: [100, 60, 50, 500, 400, 150]
+    },
+    cosmetics: {
+      key: 'cosmetics', group: 'health', icon: 'i-bottle', te: 'కాస్మెటిక్స్, జనరల్ స్టోర్', en: 'Cosmetics & general',
+      blurbEn: 'Creams, soaps, expiry on bill', blurbTe: 'క్రీములు, సబ్బులు, ఎక్స్‌పైరీ బిల్లుపై',
+      unit: 'pcs', fields: ['price', 'mrp', 'batch', 'expiry', 'unit'], rateBoard: false,
+      quick: ['Face cream', 'Shampoo', 'Soap', 'Talcum powder', 'Lipstick', 'Kajal'],
+      prices: [120, 180, 45, 90, 250, 60]
+    },
+    paint: {
+      key: 'paint', group: 'build', icon: 'i-brush', te: 'పెయింట్ షాప్', en: 'Paint shop',
+      blurbEn: 'Paints, putty, brushes', blurbTe: 'పెయింట్లు, పుట్టీ, బ్రష్‌లు',
+      unit: 'l', fields: ['price', 'unit'], rateBoard: false,
+      quick: ['Emulsion 4 L', 'Primer 4 L', 'Enamel 1 L', 'Wall putty 40 kg', 'Brush 4 inch', 'Thinner 1 L'],
+      prices: [1400, 900, 420, 850, 120, 180]
+    },
+    fertiliser: {
+      key: 'fertiliser', group: 'build', icon: 'i-plant', te: 'ఎరువులు, విత్తనాలు', en: 'Fertiliser & seeds',
+      blurbEn: 'Bags, seeds, pesticide', blurbTe: 'బస్తాలు, విత్తనాలు, పురుగుమందు',
+      unit: 'bag', fields: ['price', 'batch', 'expiry', 'unit'], rateBoard: false,
+      quick: ['Urea 45 kg', 'DAP 50 kg', 'Potash 50 kg', 'Paddy seed 5 kg', 'Pesticide 500 ml', 'Vermicompost 40 kg'],
+      prices: [300, 1350, 900, 450, 380, 400]
+    },
+    gift: {
+      key: 'gift', group: 'retail', icon: 'i-gift', te: 'గిఫ్ట్, ఫ్యాన్సీ షాప్', en: 'Gift & fancy',
+      blurbEn: 'Gifts, toys, return gifts', blurbTe: 'గిఫ్ట్‌లు, బొమ్మలు, రిటర్న్ గిఫ్ట్‌లు',
+      unit: 'pcs', fields: ['price', 'mrp', 'unit'], rateBoard: false,
+      quick: ['Gift item', 'Soft toy', 'Photo frame', 'Birthday gift', 'Greeting card', 'Return gift'],
+      prices: [250, 300, 200, 450, 60, 40]
+    },
+    jewellery: {
+      key: 'jewellery', group: 'retail', icon: 'i-gem', te: 'బంగారు దుకాణం', en: 'Jewellery',
+      blurbEn: 'Gold and silver by gram', blurbTe: 'బంగారం, వెండి గ్రాముల లెక్కన',
+      unit: 'g', fields: ['price', 'unit'], rateBoard: true,
+      quick: ['Gold 22K chain', 'Gold 22K ring', 'Gold bangles', 'Silver anklet', 'Silver coin 10 g', 'Making charge'],
+      prices: [7200, 6500, 7000, 900, 950, 800]
+    },
+    mobile: {
+      key: 'mobile', group: 'trade', icon: 'i-phone', te: 'మొబైల్, రీచార్జ్', en: 'Mobile & recharge',
+      blurbEn: 'Recharge, phones, accessories', blurbTe: 'రీచార్జ్, ఫోన్లు, యాక్సెసరీలు',
+      unit: 'pcs', fields: ['price', 'serial', 'unit'], rateBoard: false,
+      quick: ['Recharge ₹199', 'Recharge ₹299', 'Back cover', 'Charger', 'Earphones', 'Tempered glass'],
+      prices: [199, 299, 150, 450, 350, 120]
+    },
+    electronics: {
+      key: 'electronics', group: 'trade', icon: 'i-plug', te: 'ఎలక్ట్రానిక్స్, ఇల్లు పరికరాలు', en: 'Electronics & appliances',
+      blurbEn: 'Serial number on the bill', blurbTe: 'బిల్లు మీద సీరియల్ నంబర్',
+      unit: 'pcs', fields: ['price', 'serial', 'unit'], rateBoard: false,
+      quick: ['LED bulb', 'Extension board', 'Ceiling fan', 'Mixer grinder', 'Iron box', 'Switch'],
+      prices: [120, 350, 1800, 2500, 700, 60]
+    },
+    autospares: {
+      key: 'autospares', group: 'trade', icon: 'i-tools', te: 'ఆటో స్పేర్ పార్ట్స్', en: 'Auto spares',
+      blurbEn: 'Part numbers, oils, spares', blurbTe: 'పార్ట్ నంబర్లు, ఆయిల్స్, స్పేర్లు',
+      unit: 'pcs', fields: ['price', 'unit', 'code'], rateBoard: false,
+      quick: ['Engine oil 1 L', 'Brake pad', 'Clutch cable', 'Spark plug', 'Mirror', 'Horn'],
+      prices: [480, 650, 180, 150, 250, 300]
+    },
+    furniture: {
+      key: 'furniture', group: 'trade', icon: 'i-sofa', te: 'ఫర్నిచర్ షాప్', en: 'Furniture',
+      blurbEn: 'Chairs, cots, almirahs', blurbTe: 'కుర్చీలు, మంచాలు, బీరువాలు',
+      unit: 'pcs', fields: ['price', 'unit'], rateBoard: false,
+      quick: ['Plastic chair', 'Study table', 'Cot 6 ft', 'Mattress 6 inch', 'Steel almirah', 'Sofa 3 seater'],
+      prices: [550, 3200, 9000, 4500, 14000, 18000]
     }
   };
+
+  var TYPE_ORDER = ['kirana', 'provision', 'dairy', 'fruit', 'veg', 'poultry', 'bakery', 'sweets',
+    'restaurant', 'tea', 'icecream', 'pan',
+    'medical', 'optician', 'salon', 'cosmetics',
+    'hardware', 'electrical', 'paint', 'tiles', 'fertiliser',
+    'cloth', 'footwear', 'stationery', 'gift', 'jewellery',
+    'mobile', 'electronics', 'autospares', 'furniture'];
+  function typesInGroup(group) {
+    return Object.keys(TYPES).filter(function (k) { return TYPES[k].group === group; })
+      .sort(function (a, b) { return TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b); });
+  }
 
   function typeMetaFor(key) { return TYPES[key] || TYPES.kirana; }
   var DECIMAL_UNITS = { kg: 1, g: 1, l: 1, ml: 1, metre: 1, m: 1, ft: 1, sqft: 1 };
@@ -181,7 +292,16 @@
       yourData: 'Your data stays on this phone', backupHint: 'Save a JSON file you can restore anywhere', lastBackup: 'Last backup',
       restoreHint: 'Choose a backup file', upiHint: 'Example: shopname@okicici or 9876543210@ybl',
       scanUnsupported: 'Camera scan needs Chrome on Android. Type the code instead.',
-      batch: 'Batch', expiry: 'Expiry', size: 'Size', colour: 'Colour', qtyEdit: 'Qty'
+      batch: 'Batch', expiry: 'Expiry', size: 'Size', colour: 'Colour', qtyEdit: 'Qty',
+      serial: 'Serial / IMEI', stock: 'Stock', stockOptional: 'Stock (optional)', itemsLeft: 'left',
+      lowStock: 'Low stock', lowStockTitle: 'Running low', outOfStock: 'Out of stock',
+      expenses: 'Expenses', addExpense: 'Add expense', expenseNote: 'What was it for? (e.g. vegetables)',
+      cashInHand: 'Cash in hand', noExpenses: 'No expenses yet', printSize: 'Print size',
+      discApply: 'Apply discount', discClear: 'Remove discount', expensesToday: 'Today\'s expenses',
+      whatYouSell: 'What do you sell?', pickHint: 'Tick the items you sell. Change any rate now or later.',
+      addOwn: 'Add your own item', ownItemName: 'Item name', ticked: 'ticked',
+      noneTicked: 'Nothing ticked. You can tick items, or add them later from Items.',
+      cashAfter: 'Cash after expenses', stockHintItem: 'Optional. Bills reduce it; you can add stock here.'
     },
     te: {
       home: 'హోమ్', newBill: 'బిల్లు', items: 'వస్తువులు', itemsShort: 'సరుకు', credit: 'అప్పులు', dayEnd: 'రోజు ముగింపు', dayEndShort: 'రోజు',
@@ -227,7 +347,16 @@
       yourData: 'మీ డేటా ఈ ఫోన్‌లోనే ఉంటుంది', backupHint: 'ఎక్కడైనా రీస్టోర్ చేయగల JSON ఫైల్ సేవ్ చేయండి', lastBackup: 'చివరి బ్యాకప్',
       restoreHint: 'బ్యాకప్ ఫైల్ ఎంచుకోండి', upiHint: 'ఉదా: shopname@okicici లేదా 9876543210@ybl',
       scanUnsupported: 'కెమెరా స్కాన్ Android Chrome లో పనిచేస్తుంది. కోడ్ టైప్ చేయండి.',
-      batch: 'బ్యాచ్', expiry: 'ఎక్స్‌పైరీ', size: 'సైజు', colour: 'రంగు', qtyEdit: 'పరిమాణం'
+      batch: 'బ్యాచ్', expiry: 'ఎక్స్‌పైరీ', size: 'సైజు', colour: 'రంగు', qtyEdit: 'పరిమాణం',
+      serial: 'సీరియల్ / ఐఎంఈఐ', stock: 'నిల్వ', stockOptional: 'నిల్వ (ఐచ్ఛికం)', itemsLeft: 'మిగిలాయి',
+      lowStock: 'నిల్వ తక్కువ', lowStockTitle: 'నిల్వ తక్కువ ఉన్నవి', outOfStock: 'నిల్వ లేదు',
+      expenses: 'ఖర్చులు', addExpense: 'ఖర్చు జోడించు', expenseNote: 'ఖర్చు ఏమిటి? (ఉదా: కూరగాయలు)',
+      cashInHand: 'చేతిలో నగదు', noExpenses: 'ఇంకా ఖర్చులు లేవు', printSize: 'ప్రింట్ సైజు',
+      discApply: 'తగ్గింపు పెట్టు', discClear: 'తగ్గింపు తీసేయి', expensesToday: 'ఈరోజు ఖర్చులు',
+      whatYouSell: 'మీరు ఏమి అమ్ముతారు?', pickHint: 'మీరు అమ్మే వస్తువులను టిక్ చేయండి. ధరలు ఇప్పుడే లేదా తరువాత మార్చుకోవచ్చు.',
+      addOwn: 'మీ వస్తువు జోడించు', ownItemName: 'వస్తువు పేరు', ticked: 'టిక్ అయ్యాయి',
+      noneTicked: 'ఏదీ టిక్ చేయలేదు. టిక్ చేయండి, లేదా తరువాత వస్తువుల్లో జోడించండి.',
+      cashAfter: 'ఖర్చుల తర్వాత నగదు', stockHintItem: 'ఐచ్ఛికం. బిల్లు వేస్తే తగ్గుతుంది. ఇక్కడ నిల్వ జోడించవచ్చు.'
     }
   };
 
@@ -317,9 +446,9 @@
       settings: {
         lang: 'en', theme: 'light', btype: 'kirana',
         shop: { name: '', owner: '', phone: '', address: '', upi: '', gstin: '' },
-        billPrefix: 'INV', onboarded: false
+        billPrefix: 'INV', onboarded: false, lowStock: 5, printSize: '58'
       },
-      items: [], bills: [], customers: [], ledger: [], rates: {},
+      items: [], bills: [], customers: [], ledger: [], rates: {}, expenses: [],
       counters: { bill: 0, order: 0 },
       meta: { created: Date.now(), updated: Date.now() }
     };
@@ -338,6 +467,7 @@
       d.bills = Array.isArray(d.bills) ? d.bills : [];
       d.customers = Array.isArray(d.customers) ? d.customers : [];
       d.ledger = Array.isArray(d.ledger) ? d.ledger : [];
+      d.expenses = Array.isArray(d.expenses) ? d.expenses : [];
       d.rates = d.rates && typeof d.rates === 'object' ? d.rates : {};
       d.counters = Object.assign(base.counters, d.counters || {});
       d.meta = Object.assign(base.meta, d.meta || {});
@@ -396,6 +526,7 @@
   });
 
   function applyChrome() {
+    try { document.documentElement.setAttribute('data-print', S.settings.printSize || '58'); } catch (e) {}
     var dark = S.settings.theme === 'dark';
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     document.body.setAttribute('lang', lang());
@@ -604,12 +735,12 @@
     render: function () {
       var step = setupStep;
       var bar = '<div class="steps">' +
-        [1, 2, 3].map(function (i) { return '<i class="' + (i <= step ? 'on' : '') + '"></i>'; }).join('') +
+        [1, 2, 3, 4].map(function (i) { return '<i class="' + (i <= step ? 'on' : '') + '"></i>'; }).join('') +
         '</div>';
       var head = '<div class="setup-hero">' +
         '<div class="logo">₹</div>' +
-        '<h1>' + esc(step === 1 ? t('chooseType') : step === 2 ? t('shopSetup') : t('yourShop')) + '</h1>' +
-        '<p>' + esc(step === 1 ? t('yourData') : step === 2 ? t('upiHint') : t('installHint')) + '</p>' +
+        '<h1>' + esc(step === 1 ? t('chooseType') : step === 2 ? t('whatYouSell') : step === 3 ? t('shopSetup') : t('yourShop')) + '</h1>' +
+        '<p>' + esc(step === 1 ? t('yourData') : step === 2 ? t('pickHint') : step === 3 ? t('upiHint') : t('installHint')) + '</p>' +
         '</div>';
 
       if (step === 1) {
@@ -619,7 +750,7 @@
           return '<button class="chip" data-act="setupGroup" data-group="' + g.key + '" aria-pressed="' + (setupGroup === g.key) + '">' +
             esc(g[lang()] || g.en) + '</button>';
         }).join('');
-        var cards = Object.keys(TYPES).filter(function (k) { return TYPES[k].group === setupGroup; }).map(function (k) {
+        var cards = typesInGroup(setupGroup).map(function (k) {
           var x = TYPES[k];
           return '<button class="btype" data-act="setupType" data-type="' + k + '" aria-pressed="' +
             (S.settings.btype === k ? 'true' : 'false') + '">' +
@@ -644,6 +775,42 @@
       }
 
       if (step === 2) {
+        ensurePickList();
+        var picked = setupPick.filter(function (x) { return x.on; }).length;
+        var rows = setupPick.map(function (x, i) {
+          return '<div class="lrow pickrow">' +
+            '<button class="tickbox' + (x.on ? ' on' : '') + '" data-act="setupPick" data-i="' + i + '" aria-pressed="' + (x.on ? 'true' : 'false') + '" aria-label="' + esc(x.name) + '">' +
+            '<svg class="ic"><use href="#i-check"/></svg></button>' +
+            '<span class="lmain"><b>' + esc(x.name) + '</b>' + (x.own ? '<small>' + esc(t('addOwn')) + '</small>' : '') + '</span>' +
+            '<span class="rate-input"><span>₹</span>' +
+            '<input type="number" inputmode="decimal" step="1" data-sug="' + i + '" value="' + esc(x.price) + '" placeholder="0"></span>' +
+            (x.own ? '<button class="cdel" data-act="setupDropOwn" data-i="' + i + '" aria-label="' + esc(t('delete')) + '"><svg class="ic"><use href="#i-trash"/></svg></button>' : '') +
+            '</div>';
+        }).join('');
+        return '<div class="view-inner">' + bar + head +
+          '<div class="row between" style="margin-bottom:6px"><span class="badge brand">' + esc(TYPES[S.settings.btype || 'kirana'][lang()]) + '</span>' +
+          '<span class="small muted">' + picked + ' ' + esc(t('ticked')) + '</span></div>' +
+          '<div class="list picklist">' + rows + '</div>' +
+          '<div class="card" style="margin-top:12px">' +
+          '<div class="inline-2">' +
+          '<div class="field" style="margin-top:0"><span>' + esc(t('ownItemName')) + '</span>' +
+          '<input class="input" id="ownName" placeholder="' + esc(TYPES[S.settings.btype || 'kirana'].quick[0]) + '"></div>' +
+          '<div class="field" style="margin-top:0"><span>' + esc(t('price')) + '</span>' +
+          '<input class="input" id="ownRate" type="number" inputmode="decimal" placeholder="0"></div>' +
+          '</div>' +
+          '<button class="btn btn-block btn-sm" data-act="setupAddOwn">' + esc(t('addOwn')) + '</button>' +
+          '</div>' +
+          (picked ? '' : '<p class="field-err">' + esc(t('noneTicked')) + '</p>') +
+          '<div class="actionbar">' +
+          '<div class="btn-row">' +
+          '<button class="btn" data-act="setupBack">' + esc(t('back')) + '</button>' +
+          '<button class="btn btn-primary" data-act="setupNext">' + esc(t('next')) + '</button>' +
+          '</div>' +
+          '<button class="btn btn-ghost btn-block btn-sm" style="margin-top:8px" data-act="setupSkip">' + esc(t('skipSetup')) + '</button>' +
+          '</div></div>';
+      }
+
+      if (step === 3) {
         var sh = S.settings.shop || {};
         return '<div class="view-inner">' + bar + head +
           '<div class="field"><span>' + esc(t('shopName')) + ' *</span>' +
@@ -738,6 +905,77 @@
     }
   };
 
+  var setupPick = null;
+  var setupPickType = '';
+
+  function ensurePickList() {
+    var key = S.settings.btype || 'kirana';
+    if (setupPick && setupPickType === key) return;
+    setupPickType = key;
+    var meta = typeMetaFor(key);
+    setupPick = meta.quick.map(function (name, i) {
+      return { name: name, price: (meta.prices || [])[i] || 0, on: true, own: false };
+    });
+  }
+
+  ACT.setupPick = function (btn) {
+    ensurePickList();
+    var i = Number(btn.getAttribute('data-i'));
+    if (!setupPick[i]) return;
+    setupPick[i].on = !setupPick[i].on;
+    btn.classList.toggle('on', setupPick[i].on);
+    btn.setAttribute('aria-pressed', setupPick[i].on ? 'true' : 'false');
+    var counter = document.querySelector('.view-inner .row.between .small.muted');
+    if (counter) {
+      var n2 = setupPick.filter(function (x) { return x.on; }).length;
+      counter.textContent = n2 + ' ' + t('ticked');
+    }
+    var warn = document.querySelector('.view-inner > .field-err');
+    if (warn && setupPick.some(function (x) { return x.on; })) warn.remove();
+  };
+
+  ACT.setupAddOwn = function () {
+    ensurePickList();
+    var nm = (($('#ownName') || {}).value || '').trim();
+    var rt = round2((($('#ownRate') || {}).value || 0));
+    if (!nm) { toast(t('ownItemName') + ' — ' + t('required')); return; }
+    setupPick.push({ name: nm, price: rt, on: true, own: true });
+    save();
+    render();
+  };
+
+  ACT.setupDropOwn = function (btn) {
+    ensurePickList();
+    var i = Number(btn.getAttribute('data-i'));
+    setupPick = setupPick.filter(function (x, k) { return k !== i; });
+    render();
+  };
+
+  document.addEventListener('input', function (ev) {
+    var el2 = ev.target;
+    if (!el2 || !el2.getAttribute) return;
+    var idx = el2.getAttribute('data-sug');
+    if (idx == null || !setupPick) return;
+    var rec = setupPick[Number(idx)];
+    if (rec) rec.price = el2.value;
+  });
+
+  function buildItemsFromPicks() {
+    ensurePickList();
+    var meta = typeMetaFor(S.settings.btype || 'kirana');
+    var have = {};
+    S.items.forEach(function (it) { have[String(it.name || '').toLowerCase()] = 1; });
+    setupPick.filter(function (x) { return x.on; }).forEach(function (x) {
+      var k = String(x.name).toLowerCase();
+      if (have[k]) return;
+      have[k] = 1;
+      S.items.push({
+        id: uid('it'), name: x.name, nameTe: '', price: round2(x.price),
+        unit: meta.unit, mrp: 0, code: '', category: '', fav: true, created: Date.now(), stock: null
+      });
+    });
+  }
+
   ACT.setupLang = function (btn) {
     S.settings.lang = btn.getAttribute('data-lang') === 'te' ? 'te' : 'en';
     save();
@@ -755,6 +993,15 @@
       return;
     }
     if (setupStep === 2) {
+      buildItemsFromPicks();
+      setupStep = 3;
+      setupErr = '';
+      setupErrField = '';
+      save(true);
+      render();
+      return;
+    }
+    if (setupStep === 3) {
       captureSetupFields();
       var name = String(S.settings.shop.name || '').trim();
       if (!name) {
@@ -781,9 +1028,8 @@
         upi: upi,
         gstin: S.settings.shop.gstin || ''
       };
-      if (!S.items.length) S.items = starterItems(S.settings.btype);
       save(true);
-      setupStep = 3;
+      setupStep = 4;
       setupErr = '';
       render();
       return;
@@ -793,8 +1039,6 @@
 
   ACT.setupSkip = function () {
     if (!S.settings.btype) S.settings.btype = 'kirana';
-    if (!S.settings.shop.name) S.settings.shop.name = 'My Shop';
-    if (!S.items.length) S.items = starterItems(S.settings.btype);
     S.settings.onboarded = true;
     save(true);
     setupStep = 1;
@@ -877,6 +1121,16 @@
           '<span><b>' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></span></button>';
       }).join('');
 
+      var lowList = S.items.filter(function (it) { return it.stock != null && n(it.stock) <= n(S.settings.lowStock || 5); });
+      var lowStockHtml = lowList.length
+        ? '<button class="card lowcard" style="margin-top:14px" data-act="go" data-to="items">' +
+          '<div class="row between"><b>' + esc(t('lowStockTitle')) + ' · ' + lowList.length + '</b>' +
+          '<span class="badge danger">' + esc(t('lowStock')) + '</span></div>' +
+          '<p class="small muted" style="margin-top:6px">' +
+          esc(lowList.slice(0, 3).map(function (it) { return it.name; }).join(', ') + (lowList.length > 3 ? '…' : '')) +
+          '</p></button>'
+        : '';
+
       var recentHtml = recent.length
         ? '<div class="list">' + recent.map(function (b) {
             var mode = b.pay && b.pay.mode;
@@ -904,6 +1158,7 @@
         '<button class="btn btn-primary btn-block btn-lg" style="margin-top:14px" data-act="newBill">' +
         '<svg class="ic"><use href="#i-plus"/></svg>' + esc(t('newBillShort')) + '</button>' +
 
+        lowStockHtml +
         '<div class="tiles">' + tilesHtml + '</div>' +
 
         '<div class="row between" style="margin-top:20px">' +
@@ -916,6 +1171,7 @@
 
   ACT.newBill = function () {
     cart = [];
+    billDisc = 0;
     billCtx = { table: '', kind: 'dine', note: '' };
     go('bill');
   };
@@ -929,7 +1185,10 @@
       '<span class="lmain"><b>' + esc(it.name) + '</b>' +
       '<small>' + esc([it.category, it.code].filter(Boolean).join(' · ') || t('allItems')) + '</small></span>' +
       '<span class="lend num">' + esc(money(it.price)) +
-      '<small>' + esc('/ ' + (it.unit || TYPES[S.settings.btype || 'kirana'].unit)) + '</small></span>' +
+      '<small>' + esc('/ ' + (it.unit || TYPES[S.settings.btype || 'kirana'].unit)) + '</small>' +
+      (it.stock == null ? '' : '<small class="' + (n(it.stock) <= 0 ? 'stock-out' : n(it.stock) <= n(S.settings.lowStock || 5) ? 'stock-low' : '') + '">' +
+        esc(n(it.stock) <= 0 ? t('outOfStock') : round2(it.stock) + ' ' + t('itemsLeft')) + '</small>') +
+      '</span>' +
       '</button>';
   }
 
@@ -1043,6 +1302,13 @@
             : '') +
           '</div>'
         : '') +
+      (typeMeta().fields.indexOf('serial') >= 0
+        ? '<div class="field"><span>' + esc(t('serial')) + '</span>' +
+          '<input class="input" id="itSerial" value="' + esc(it.serial || '') + '" inputmode="numeric" placeholder="356789012345678"></div>'
+        : '') +
+      '<div class="field"><span>' + esc(t('stockOptional')) + '</span>' +
+      '<input class="input" id="itStock" type="number" inputmode="decimal" step="1" value="' + esc(it.stock == null ? '' : it.stock) + '" placeholder="">' +
+      '<p class="input-hint">' + esc(t('stockHintItem')) + '</p></div>' +
       '<div class="btn-row" style="margin-top:16px">' +
       '<button class="btn" data-act="closeSheet">' + esc(t('cancel')) + '</button>' +
       '<button class="btn btn-primary" data-act="saveItem" data-id="' + esc(it.id) + '">' + esc(t('save')) + '</button>' +
@@ -1063,12 +1329,14 @@
       category: (($('#itCat') || {}).value || '').trim(),
       code: (($('#itCode') || {}).value || '').trim()
     };
-    ['itBatch', 'itExpiry', 'itSize', 'itColor'].forEach(function (id) {
+    ['itBatch', 'itExpiry', 'itSize', 'itColor', 'itSerial'].forEach(function (id) {
       var node = document.getElementById(id);
       if (!node) return;
-      var key = { itBatch: 'batch', itExpiry: 'expiry', itSize: 'size', itColor: 'color' }[id];
+      var key = { itBatch: 'batch', itExpiry: 'expiry', itSize: 'size', itColor: 'color', itSerial: 'serial' }[id];
       payload[key] = String(node.value || '').trim();
     });
+    var stockNode = document.getElementById('itStock');
+    payload.stock = stockNode && String(stockNode.value).trim() !== '' ? round2(stockNode.value) : null;
     if (id) {
       S.items = S.items.map(function (x) { return x.id === id ? Object.assign({}, x, payload) : x; });
     } else {
@@ -1150,12 +1418,15 @@
     return typeMeta().rateBoard ? todayRate(item) : n(item.price);
   }
 
+  var billDisc = 0;
   function cartTotals() {
     var sub = 0;
     cart.forEach(function (l) { sub += round2(n(l.price) * n(l.qty)); });
     sub = round2(sub);
-    var total = Math.round(sub);
-    return { sub: sub, round: round2(total - sub), total: total };
+    var disc = Math.min(round2(billDisc), sub);
+    var after = round2(sub - disc);
+    var total = Math.round(after);
+    return { sub: sub, disc: disc, round: round2(total - after), total: total };
   }
 
   function findLine(itemId) {
@@ -1164,7 +1435,7 @@
   }
 
   function itemExtra(item) {
-    return [item.size, item.color, item.batch ? 'B ' + item.batch : '', item.expiry ? 'Exp ' + item.expiry : '']
+    return [item.size, item.color, item.serial ? 'Sr ' + item.serial : '', item.batch ? 'B ' + item.batch : '', item.expiry ? 'Exp ' + item.expiry : '']
       .filter(Boolean).join(' · ');
   }
 
@@ -1261,6 +1532,16 @@
           }).join('') + '</div>'
         : '<div class="empty"><b>' + esc(t('cartEmpty')) + '</b>' + esc(t('cartHint')) + '</div>';
 
+      var discRow = cart.length
+        ? '<div class="discrow">' +
+          '<div class="dl"><span>' + esc(t('grossTotal')) + '</span><b class="num">' + esc(money(totals.sub)) + '</b></div>' +
+          (totals.disc > 0
+            ? '<div class="dl disc"><span>' + esc(t('discount')) + '</span><b class="num">−' + esc(money(totals.disc)) + '</b></div>'
+            : '') +
+          '<button class="btn btn-sm btn-ghost" data-act="openDiscount">' + esc(t('discount')) + '</button>' +
+          '</div>'
+        : '';
+
       var bar = '<div class="totalbar">' +
         '<div class="tl"><span>' + esc(t('total')) + '</span>' +
         '<div class="tamount num"><span class="cur">₹</span>' + esc(num(totals.total)) + '</div></div>' +
@@ -1269,8 +1550,36 @@
         '</div>';
 
       return '<div class="view-inner has-totalbar">' + head + restCtx + vegCtx + searchRow + grid +
-        cartHtml + bar + '</div>';
+        cartHtml + discRow + bar + '</div>';
     }
+  };
+
+  ACT.openDiscount = function () {
+    openSheet(
+      '<h3>' + esc(t('discount')) + '</h3>' +
+      '<p class="sheet-sub">' + esc(t('grossTotal') + ' ' + money(cartTotals().sub)) + '</p>' +
+      '<div class="field"><span>₹</span>' +
+      '<input class="input input-lg" id="discIn" type="number" inputmode="decimal" step="1" value="' + esc(billDisc || '') + '" placeholder="0"></div>' +
+      '<div class="chiprow">' +
+      [5, 10, 20, 50].map(function (v) { return '<button class="chip" data-act="discQuick" data-v="' + v + '">₹' + v + '</button>'; }).join('') +
+      '</div>' +
+      '<div class="btn-row" style="margin-top:16px">' +
+      '<button class="btn" data-act="discClear">' + esc(t('discClear')) + '</button>' +
+      '<button class="btn btn-primary" data-act="saveDiscount">' + esc(t('discApply')) + '</button>' +
+      '</div>',
+      { focus: '#discIn' }
+    );
+  };
+  ACT.discQuick = function (btn) {
+    var inp = document.getElementById('discIn');
+    if (inp) inp.value = btn.getAttribute('data-v');
+  };
+  ACT.discClear = function () { billDisc = 0; closeSheet(); render(); };
+  ACT.saveDiscount = function () {
+    var v = round2(($('#discIn') || {}).value || 0);
+    billDisc = Math.max(0, Math.min(v, cartTotals().sub));
+    closeSheet();
+    render();
   };
 
   ACT.setKind = function (btn) {
@@ -1687,6 +1996,7 @@
         return { itemId: l.itemId, name: l.name, qty: n(l.qty), unit: l.unit, price: n(l.price), amount: round2(n(l.price) * n(l.qty)), extra: l.extra || '' };
       }),
       subtotal: totals.sub,
+      discount: totals.disc,
       roundOff: totals.round,
       total: total,
       pay: pay,
@@ -1700,6 +2010,13 @@
     };
     S.bills.push(bill);
 
+    // stock: only items that carry a stock number are tracked
+    bill.items.forEach(function (l) {
+      var it = S.items.filter(function (x) { return x.id === l.itemId; })[0];
+      if (!it || it.stock == null) return;
+      it.stock = Math.max(0, round2(n(it.stock) - n(l.qty)));
+    });
+
     if (pay.credit > 0 && customerId) {
       S.ledger.push({
         id: uid('lg'), ts: Date.now(), customerId: customerId,
@@ -1709,6 +2026,7 @@
 
     save(true);
     cart = [];
+    billDisc = 0;
     billCtx = { table: '', kind: 'dine', note: '' };
     closeSheet();
     toast(t('billSaved') + ' · ' + money(total));
@@ -1740,7 +2058,7 @@
     var qr = upiTotal > 0 ? qrSvg(upiUri(upiTotal, 'Bill ' + bill.no), 150) : '';
 
     return '<div class="receipt">' +
-      '<div class="rhead"><b>' + esc(shop.name || 'SV Prime Billing') + '</b>' +
+      '<div class="rhead"><b>' + esc(shop.name || '') + '</b>' +
       '<small>' + esc([shop.address, shop.phone].filter(Boolean).join(' · ')) + '</small>' +
       (shop.upi ? '<small>' + esc(shop.upi) + '</small>' : '') +
       '</div>' +
@@ -1750,6 +2068,8 @@
       (bill.kind === 'parcel' ? '<div class="rmeta"><span>' + esc(t('parcel')) + '</span><span></span></div>' : '') +
       '<table><thead><tr><th>' + esc(t('items')) + '</th><th class="r">' + esc(t('amount')) + '</th></tr></thead>' +
       '<tbody>' + rows + '</tbody></table>' +
+      (n(bill.discount) ? '<div class="rmeta" style="border-bottom:0"><span>' + esc(t('grossTotal')) + '</span><span>' + esc(money(bill.subtotal)) + '</span></div>' +
+        '<div class="rmeta" style="border-bottom:0"><span>' + esc(t('discount')) + '</span><span>−' + esc(money(bill.discount)) + '</span></div>' : '') +
       (n(bill.roundOff) ? '<div class="rmeta"><span>' + esc(t('roundOff')) + '</span><span>' + esc(money(bill.roundOff)) + '</span></div>' : '') +
       '<div class="rtot"><span>' + esc(t('total')) + '</span><b class="num">' + esc(money(bill.total)) + '</b></div>' +
       '<div class="rmeta" style="border-bottom:0"><span>' + esc(t('payMode')) + '</span><span>' + esc(payLine) + '</span></div>' +
@@ -1819,7 +2139,7 @@
   function billText(bill) {
     var shop = S.settings.shop || {};
     var lines = [];
-    lines.push('*' + (shop.name || 'SV Prime Billing') + '*');
+    if (shop.name) lines.push('*' + shop.name + '*');
     if (shop.phone) lines.push(shop.phone);
     lines.push(t('billNo') + ' #' + bill.no + ' · ' + dayLabel(dayKey(bill.ts)) + ' ' + timeLabel(bill.ts));
     lines.push('');
@@ -1827,6 +2147,7 @@
       lines.push((i + 1) + '. ' + l.name + ' — ' + l.qty + ' ' + (l.unit || '') + ' × ' + money(l.price) + ' = ' + money(l.amount));
     });
     lines.push('');
+    if (n(bill.discount)) lines.push(t('discount') + ': −' + money(bill.discount));
     lines.push(t('total') + ': *' + money(bill.total) + '*');
     var p = bill.pay || {};
     if (p.mode === 'split') lines.push(t('cash') + ' ' + money(p.cash) + ' + ' + t('upi') + ' ' + money(p.upi));
@@ -2109,6 +2430,22 @@
       });
       var top = Object.keys(itemMap).map(function (k) { return itemMap[k]; })
         .sort(function (a, b) { return b.amount - a.amount; }).slice(0, 5);
+      var exp = S.expenses.filter(function (e) { return dayKey(e.ts) === key; }).sort(function (a, b) { return b.ts - a.ts; });
+      var expTotal = round2(exp.reduce(function (a, e) { return a + n(e.amount); }, 0));
+      var expHtml = (exp.length
+        ? '<div class="list">' + exp.map(function (e) {
+            return '<div class="lrow"><span class="avatar">−</span>' +
+              '<span class="lmain"><b>' + esc(e.note || t('expenses')) + '</b><small>' + esc(timeLabel(e.ts)) + '</small></span>' +
+              '<span class="lend num">' + esc(money(e.amount)) + '</span>' +
+              '<button class="cdel" data-act="delExpense" data-id="' + esc(e.id) + '" aria-label="' + esc(t('delete')) + '"><svg class="ic"><use href="#i-trash"/></svg></button>' +
+              '</div>';
+          }).join('') + '</div>'
+        : '<div class="empty"><b>' + esc(t('noExpenses')) + '</b></div>') +
+        '<div class="discrow">' +
+        '<div class="dl"><span>' + esc(t('cashAfter')) + '</span><b class="num">' + esc(money(round2(d.cash - expTotal))) + '</b></div>' +
+        '<button class="btn btn-sm btn-gold" data-act="openExpense">' + esc(t('addExpense')) + '</button>' +
+        '</div>';
+
       var sum = d.cash + d.upi + d.credit;
       var pct = function (v) { return sum > 0 ? Math.round((v / sum) * 100) : 0; };
 
@@ -2136,6 +2473,8 @@
         '</div>' +
         '<div class="bar"><i class="bcash" style="width:' + pct(d.cash) + '%"></i><i class="bupi" style="width:' + pct(d.upi) + '%"></i><i class="bcredit" style="width:' + pct(d.credit) + '%"></i></div>' +
 
+        '<div class="section-title">' + esc(t('expensesToday')) + '</div>' +
+        expHtml +
         '<div class="section-title">' + esc(t('topItems')) + '</div>' +
         (top.length ? '<div class="list">' + top.map(function (x) {
           return '<div class="lrow"><span class="avatar">' + esc((x.name || '?').slice(0, 1).toUpperCase()) + '</span>' +
@@ -2153,6 +2492,37 @@
         }).join('') + '</div>' : '<div class="empty"><b>' + esc(t('noBills')) + '</b></div>') +
         '</div>';
     }
+  };
+
+  ACT.openExpense = function () {
+    openSheet(
+      '<h3>' + esc(t('addExpense')) + '</h3>' +
+      '<div class="field"><span>₹</span>' +
+      '<input class="input input-lg" id="expAmt" type="number" inputmode="decimal" step="1" placeholder="0"></div>' +
+      '<div class="field"><span>' + esc(t('expenses')) + '</span>' +
+      '<input class="input" id="expNote" placeholder="' + esc(t('expenseNote')) + '"></div>' +
+      '<div class="btn-row" style="margin-top:16px">' +
+      '<button class="btn" data-act="closeSheet">' + esc(t('cancel')) + '</button>' +
+      '<button class="btn btn-primary" data-act="saveExpense">' + esc(t('save')) + '</button>' +
+      '</div>',
+      { focus: '#expAmt' }
+    );
+  };
+  ACT.saveExpense = function () {
+    var amt = round2(($('#expAmt') || {}).value || 0);
+    if (!(amt > 0)) { toast(t('amountRupees') + ' — ' + t('required')); return; }
+    var note = (($('#expNote') || {}).value || '').trim();
+    S.expenses.push({ id: uid('ex'), ts: Date.now(), amount: amt, note: note });
+    save(true);
+    closeSheet();
+    toast(t('saved'));
+    render();
+  };
+  ACT.delExpense = function (btn) {
+    var id = btn.getAttribute('data-id');
+    S.expenses = S.expenses.filter(function (e) { return e.id !== id; });
+    save(true);
+    render();
   };
 
   ACT.dayPrev = function () {
@@ -2218,6 +2588,13 @@
         '</div>' +
         '</div>' +
 
+        '<div class="section-title">' + esc(t('printSize')) + '</div>' +
+        '<div class="seg">' +
+        [['58', '58 mm'], ['80', '80 mm'], ['a5', 'A5'], ['a4', 'A4']].map(function (o) {
+          return '<button data-act="setPrint" data-size="' + o[0] + '" aria-pressed="' + ((S.settings.printSize || '58') === o[0]) + '">' + o[1] + '</button>';
+        }).join('') +
+        '</div>' +
+
         '<div class="section-title">' + esc(t('backup')) + '</div>' +
         '<div class="sgroup">' +
         '<button class="srow" data-act="backup"><svg class="ic"><use href="#i-download"/></svg>' +
@@ -2263,6 +2640,13 @@
     save(true);
     render();
     toast(TYPES[S.settings.btype][lang()]);
+  };
+
+  ACT.setPrint = function (btn) {
+    S.settings.printSize = btn.getAttribute('data-size');
+    save(true);
+    applyChrome();
+    render();
   };
 
   ACT.setLang = function (btn) {
