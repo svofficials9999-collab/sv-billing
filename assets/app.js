@@ -1,0 +1,2135 @@
+/* ==========================================================================
+   SV Prime Billing - one billing app for kirana, restaurant, pan shop and
+   vegetable market. Offline first, data on the phone, JSON backup.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'svbilling.v1';
+  var APP_VERSION = '1.0.0';
+
+  /* ---------------------------------------------------------------- types */
+  var TYPES = {
+    kirana: {
+      key: 'kirana', icon: 'i-store', te: 'కిరాణా', en: 'Kirana',
+      blurbEn: 'Grocery, general store', blurbTe: 'సరుకులు, జనరల్ స్టోర్',
+      unit: 'pcs', fields: ['price', 'mrp', 'unit', 'code'],
+      quick: ['Rice', 'Sugar', 'Oil', 'Milk', 'Atta', 'Dal', 'Tea powder', 'Soap']
+    },
+    restaurant: {
+      key: 'restaurant', icon: 'i-food', te: 'రెస్టారెంట్', en: 'Restaurant',
+      blurbEn: 'Dine-in, parcel, kitchen slip', blurbTe: 'డైన్-ఇన్, పార్శిల్, కిచెన్ స్లిప్',
+      unit: 'plate', fields: ['price', 'category'],
+      quick: ['Idli', 'Dosa', 'Veg Biryani', 'Chicken Biryani', 'Meals', 'Tea', 'Coffee', 'Curry']
+    },
+    pan: {
+      key: 'pan', icon: 'i-packet', te: 'పాన్ షాప్', en: 'Pan shop',
+      blurbEn: 'Fast counter billing', blurbTe: 'వేగవంతమైన కౌంటర్ బిల్లింగ్',
+      unit: 'pcs', fields: ['price'],
+      quick: ['Cigarette', 'Gutka', 'Pan', 'Cool drink', 'Water', 'Chips', 'Chocolate', 'Match box']
+    },
+    veg: {
+      key: 'veg', icon: 'i-leaf', te: 'కూరగాయల మార్కెట్', en: 'Vegetable market',
+      blurbEn: 'Daily rates, weight billing', blurbTe: 'రోజు రేట్లు, బరువు బిల్లింగ్',
+      unit: 'kg', fields: ['price', 'unit'],
+      quick: ['Tomato', 'Onion', 'Potato', 'Brinjal', 'Beans', 'Carrot', 'Chilli', 'Coriander']
+    }
+  };
+
+  /* ------------------------------------------------------------ i18n ---- */
+  var STR = {
+    en: {
+      home: 'Home', newBill: 'Bill', items: 'Items', itemsShort: 'Items', credit: 'Credit', dayEnd: 'Day End', dayEndShort: 'Day End',
+      settings: 'Settings', todaySales: 'Today sales', bills: 'Bills', cash: 'Cash', upi: 'UPI',
+      onCredit: 'On credit', total: 'Total', add: 'Add', save: 'Save', cancel: 'Cancel',
+      delete: 'Delete', edit: 'Edit', search: 'Search item', scan: 'Scan', qty: 'Qty',
+      price: 'Price', amount: 'Amount', shopName: 'Shop name', ownerName: 'Owner name',
+      phone: 'Phone', address: 'Address', upiId: 'UPI ID', next: 'Next', back: 'Back',
+      finish: 'Finish', print: 'Print', share: 'Share', customer: 'Customer',
+      customers: 'Customers', owes: 'Owes', paid: 'Paid', payment: 'Payment',
+      table: 'Table', parcel: 'Parcel', kitchen: 'Kitchen slip', rates: 'Rate board',
+      weight: 'Weight', kg: 'kg', gram: 'g', topItems: 'Top items', noData: 'Nothing here yet',
+      backup: 'Backup to file', restore: 'Restore from file', install: 'Download app',
+      language: 'Language', theme: 'Theme', businessType: 'Business type', newItem: 'New item',
+      billSaved: 'Bill saved', addedToCart: 'Added', cartEmpty: 'Cart is empty',
+      chooseType: 'What kind of shop is this?', yourShop: 'Your shop', shopSetup: 'Shop details',
+      start: 'Start billing', quickAdd: 'Quick add', favourites: 'Favourites', allItems: 'All items',
+      change: 'Change', done: 'Done', name: 'Name', rate: 'Rate', unit: 'Unit',
+      mrp: 'MRP', code: 'Barcode / code', category: 'Category', veg: 'Vegetables',
+      todaysRates: 'Today\'s rates', setRates: 'Set today\'s rates', saveRates: 'Save rates',
+      rateSaved: 'Rates saved', bill: 'Bill', billNo: 'Bill no', date: 'Date',
+      thanks: 'Thank you, visit again', payNow: 'Pay', markPaid: 'Mark paid',
+      split: 'Split', cashPart: 'Cash part', upiPart: 'UPI part', creditBill: 'Credit bill',
+      newCustomer: 'New customer', selectCustomer: 'Select customer', reminder: 'WhatsApp reminder',
+      balance: 'Balance', received: 'Received', addCredit: 'Add credit', settle: 'Settle',
+      noBills: 'No bills yet', noCustomers: 'No customers yet', noItems: 'No items yet',
+      addItemsFirst: 'Add a few items first', dayendFor: 'Day', avgBill: 'Avg bill',
+      transactions: 'Transactions', exportDone: 'Backup file saved', imported: 'Data restored',
+      importedBad: 'That file is not a valid backup', confirmDelete: 'Delete this?',
+      offlineReady: 'Works offline', installHint: 'Add to home screen for one-tap open',
+      scanHint: 'Point the camera at the barcode', notSupported: 'Scanning is not supported here',
+      upiMissing: 'Add your UPI ID in Settings to show a QR', setUpi: 'Set UPI ID',
+      customerName: 'Customer name', customerPhone: 'Customer phone', amountRupees: 'Amount',
+      topBy: 'by sales', orderSlip: 'Order slip', sendKitchen: 'Send to kitchen',
+      charge: 'Charge', payTitle: 'Take payment', paidBy: 'Paid by', change: 'Change',
+      billTotal: 'Bill total', itemsCount: 'items', openBills: 'Open', newBillShort: 'New bill',
+      clearCart: 'Clear', reset: 'Reset app data', about: 'About', version: 'Version',
+      themeLight: 'Light', themeDark: 'Dark', langEn: 'English', langTe: 'తెలుగు',
+      stockHint: 'Keep it short. You can edit anytime.', saved: 'Saved', required: 'Required',
+      billHistory: 'Recent bills', viewAll: 'View all', rateFor: 'Rate', perKg: 'per kg',
+      grossTotal: 'Subtotal', discount: 'Discount', roundOff: 'Round off', payMode: 'Payment mode',
+      tableNo: 'Table', parcels: 'Parcel orders', dashboard: 'Dashboard', welcome: 'Welcome',
+      yourData: 'Your data stays on this phone', backupHint: 'Save a JSON file you can restore anywhere',
+      restoreHint: 'Choose a backup file', upiHint: 'Example: shopname@okicici or 9876543210@ybl',
+      scanUnsupported: 'Camera scan needs Chrome on Android. Type the code instead.'
+    },
+    te: {
+      home: 'హోమ్', newBill: 'బిల్లు', items: 'వస్తువులు', itemsShort: 'సరుకు', credit: 'అప్పులు', dayEnd: 'రోజు ముగింపు', dayEndShort: 'రోజు',
+      settings: 'సెట్టింగ్స్', todaySales: 'ఈరోజు అమ్మకం', bills: 'బిల్లులు', cash: 'నగదు', upi: 'యూపీఐ',
+      onCredit: 'అప్పు', total: 'మొత్తం', add: 'జోడించు', save: 'సేవ్ చేయి', cancel: 'రద్దు',
+      delete: 'తొలగించు', edit: 'మార్చు', search: 'వస్తువు వెతుకు', scan: 'స్కాన్', qty: 'సంఖ్య',
+      price: 'ధర', amount: 'మొత్తం', shopName: 'దుకాణం పేరు', ownerName: 'యజమాని పేరు',
+      phone: 'ఫోన్ నంబర్', address: 'చిరునామా', upiId: 'యూపీఐ ఐడీ', next: 'తరువాత', back: 'వెనుకకు',
+      finish: 'పూర్తి చేయి', print: 'ప్రింట్', share: 'పంపు', customer: 'కస్టమర్',
+      customers: 'కస్టమర్లు', owes: 'బాకీ', paid: 'చెల్లించారు', payment: 'చెల్లింపు',
+      table: 'టేబుల్', parcel: 'పార్శిల్', kitchen: 'కిచెన్ స్లిప్', rates: 'రేట్ల బోర్డు',
+      weight: 'బరువు', kg: 'కిలో', gram: 'గ్రా', topItems: 'ఎక్కువ అమ్ముడైనవి', noData: 'ఇంకా ఏమీ లేదు',
+      backup: 'ఫైల్‌గా బ్యాకప్', restore: 'ఫైల్ నుండి రీస్టోర్', install: 'యాప్ డౌన్‌లోడ్',
+      language: 'భాష', theme: 'థీమ్', businessType: 'వ్యాపార రకం', newItem: 'కొత్త వస్తువు',
+      billSaved: 'బిల్లు సేవ్ అయింది', addedToCart: 'జోడించారు', cartEmpty: 'బిల్లులో ఏమీ లేదు',
+      chooseType: 'మీ దుకాణం ఏ రకం?', yourShop: 'మీ దుకాణం', shopSetup: 'దుకాణం వివరాలు',
+      start: 'బిల్లింగ్ మొదలుపెట్టు', quickAdd: 'త్వరగా జోడించు', favourites: 'ముఖ్యమైనవి', allItems: 'అన్ని వస్తువులు',
+      change: 'మార్చు', done: 'పూర్తయింది', name: 'పేరు', rate: 'రేటు', unit: 'యూనిట్',
+      mrp: 'ఎంఆర్‌పీ', code: 'బార్‌కోడ్ / కోడ్', category: 'వర్గం', veg: 'కూరగాయలు',
+      todaysRates: 'ఈరోజు రేట్లు', setRates: 'ఈరోజు రేట్లు పెట్టు', saveRates: 'రేట్లు సేవ్ చేయి',
+      rateSaved: 'రేట్లు సేవ్ అయ్యాయి', bill: 'బిల్లు', billNo: 'బిల్లు నంబర్', date: 'తేదీ',
+      thanks: 'ధన్యవాదాలు, మళ్ళీ రండి', payNow: 'చెల్లించు', markPaid: 'చెల్లింది',
+      split: 'విభజన', cashPart: 'నగదు భాగం', upiPart: 'యూపీఐ భాగం', creditBill: 'అప్పు బిల్లు',
+      newCustomer: 'కొత్త కస్టమర్', selectCustomer: 'కస్టమర్ ఎంచుకో', reminder: 'వాట్సాప్ రిమైండర్',
+      balance: 'బాకీ', received: 'అందింది', addCredit: 'అప్పు జోడించు', settle: 'సెటిల్',
+      noBills: 'ఇంకా బిల్లులు లేవు', noCustomers: 'ఇంకా కస్టమర్లు లేరు', noItems: 'ఇంకా వస్తువులు లేవు',
+      addItemsFirst: 'మొదట కొన్ని వస్తువులు జోడించండి', dayendFor: 'రోజు', avgBill: 'సగటు బిల్లు',
+      transactions: 'లావాదేవీలు', exportDone: 'బ్యాకప్ ఫైల్ సేవ్ అయింది', imported: 'డేటా రీస్టోర్ అయింది',
+      importedBad: 'ఈ ఫైల్ సరైన బ్యాకప్ కాదు', confirmDelete: 'దీన్ని తొలగించాలా?',
+      offlineReady: 'ఇంటర్నెట్ లేకుండా పనిచేస్తుంది', installHint: 'ఒక్క ట్యాప్‌లో ఓపెన్ కావాలంటే హోమ్ స్క్రీన్‌కు జోడించండి',
+      scanHint: 'బార్‌కోడ్‌పై కెమెరా చూపండి', notSupported: 'ఇక్కడ స్కానింగ్ పనిచేయదు',
+      upiMissing: 'క్యూఆర్ కోసం సెట్టింగ్స్‌లో యూపీఐ ఐడీ పెట్టండి', setUpi: 'యూపీఐ ఐడీ పెట్టు',
+      customerName: 'కస్టమర్ పేరు', customerPhone: 'కస్టమర్ ఫోన్', amountRupees: 'మొత్తం',
+      topBy: 'అమ్మకం ప్రకారం', orderSlip: 'ఆర్డర్ స్లిప్', sendKitchen: 'కిచెన్‌కు పంపు',
+      charge: 'బిల్లు వేయి', payTitle: 'చెల్లింపు తీసుకో', paidBy: 'చెల్లించినది', change: 'మార్పు',
+      billTotal: 'బిల్లు మొత్తం', itemsCount: 'వస్తువులు', openBills: 'ఓపెన్', newBillShort: 'కొత్త బిల్లు',
+      clearCart: 'ఖాళీ చేయి', reset: 'యాప్ డేటా రీసెట్', about: 'గురించి', version: 'వెర్షన్',
+      themeLight: 'లైట్', themeDark: 'డార్క్', langEn: 'English', langTe: 'తెలుగు',
+      stockHint: 'చిన్నగా ఉంచండి. ఎప్పుడైనా మార్చుకోవచ్చు.', saved: 'సేవ్ అయింది', required: 'తప్పనిసరి',
+      billHistory: 'ఇటీవలి బిల్లులు', viewAll: 'అన్నీ చూడు', rateFor: 'రేటు', perKg: 'కిలోకు',
+      grossTotal: 'సబ్ టోటల్', discount: 'తగ్గింపు', roundOff: 'రౌండ్ ఆఫ్', payMode: 'చెల్లింపు విధానం',
+      tableNo: 'టేబుల్', parcels: 'పార్శిల్ ఆర్డర్లు', dashboard: 'డాష్‌బోర్డ్', welcome: 'స్వాగతం',
+      yourData: 'మీ డేటా ఈ ఫోన్‌లోనే ఉంటుంది', backupHint: 'ఎక్కడైనా రీస్టోర్ చేయగల JSON ఫైల్ సేవ్ చేయండి',
+      restoreHint: 'బ్యాకప్ ఫైల్ ఎంచుకోండి', upiHint: 'ఉదా: shopname@okicici లేదా 9876543210@ybl',
+      scanUnsupported: 'కెమెరా స్కాన్ Android Chrome లో పనిచేస్తుంది. కోడ్ టైప్ చేయండి.'
+    }
+  };
+
+  /* ------------------------------------------------------------ helpers */
+  function lang() { return (S && S.settings.lang) === 'te' ? 'te' : 'en'; }
+  function t(key) {
+    var L = STR[lang()] || STR.en;
+    return (L[key] != null ? L[key] : (STR.en[key] != null ? STR.en[key] : key));
+  }
+  function n(v) { var x = Number(v); return isFinite(x) ? x : 0; }
+  function round2(v) { return Math.round(n(v) * 100) / 100; }
+  function money(v) {
+    var x = round2(v);
+    var opts = (Math.abs(x % 1) > 0.004)
+      ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+      : { maximumFractionDigits: 0 };
+    try { return '₹' + x.toLocaleString('en-IN', opts); }
+    catch (e) { return '₹' + x; }
+  }
+  function num(v) { try { return n(v).toLocaleString('en-IN'); } catch (e) { return String(v); } }
+  function uid(prefix) {
+    return (prefix || 'id') + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function dayKey(ts) {
+    var d = ts ? new Date(ts) : new Date();
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+  }
+  function dayLabel(key) {
+    var p = String(key).split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    try {
+      return d.toLocaleDateString(lang() === 'te' ? 'te-IN' : 'en-IN',
+        { weekday: 'short', day: 'numeric', month: 'short' });
+    } catch (e) { return key; }
+  }
+  function timeLabel(ts) {
+    try {
+      return new Date(ts).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+    } catch (e) { return ''; }
+  }
+  function el(html) {
+    var tpl = document.createElement('template');
+    tpl.innerHTML = String(html).trim();
+    return tpl.content.firstElementChild;
+  }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function toast(msg) {
+    var box = $('#toast');
+    if (!box) return;
+    box.textContent = msg;
+    box.hidden = false;
+    requestAnimationFrame(function () { box.classList.add('show'); });
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () {
+      box.classList.remove('show');
+      setTimeout(function () { box.hidden = true; }, 220);
+    }, 2100);
+  }
+
+  /* -------------------------------------------------------------- state */
+  var S = null;
+
+  function blankState() {
+    return {
+      v: APP_VERSION,
+      settings: {
+        lang: 'en', theme: 'light', btype: null,
+        shop: { name: '', owner: '', phone: '', address: '', upi: '', gstin: '' },
+        billPrefix: 'INV', onboarded: false
+      },
+      items: [], bills: [], customers: [], ledger: [], rates: {},
+      counters: { bill: 0, order: 0 },
+      meta: { created: Date.now(), updated: Date.now() }
+    };
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return blankState();
+      var d = JSON.parse(raw);
+      var base = blankState();
+      if (!d || typeof d !== 'object') return base;
+      d.settings = Object.assign(base.settings, d.settings || {});
+      d.settings.shop = Object.assign(base.settings.shop, (d.settings && d.settings.shop) || {});
+      d.items = Array.isArray(d.items) ? d.items : [];
+      d.bills = Array.isArray(d.bills) ? d.bills : [];
+      d.customers = Array.isArray(d.customers) ? d.customers : [];
+      d.ledger = Array.isArray(d.ledger) ? d.ledger : [];
+      d.rates = d.rates && typeof d.rates === 'object' ? d.rates : {};
+      d.counters = Object.assign(base.counters, d.counters || {});
+      d.meta = Object.assign(base.meta, d.meta || {});
+      return d;
+    } catch (e) {
+      console.error('load failed', e);
+      return blankState();
+    }
+  }
+
+  var saveTimer = null;
+  function save(now) {
+    S.meta.updated = Date.now();
+    var write = function () {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+      catch (e) { console.error('save failed', e); toast('Storage full'); }
+    };
+    if (now) { clearTimeout(saveTimer); write(); return; }
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(write, 120);
+  }
+
+  /* ======================================================================
+     App shell: theme, language, router, delegated actions
+     ====================================================================== */
+
+  var SCREENS = {};
+  var ACT = {};
+  var current = { name: '', param: '' };
+  var installEvent = null;
+  var cart = [];          // working bill lines
+  var billCtx = { table: '', kind: 'dine', note: '' };
+  var ratesDraft = {};    // veg rate board editing buffer
+
+  function applyChrome() {
+    var dark = S.settings.theme === 'dark';
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.body.setAttribute('lang', lang());
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#0A0E11' : '#0B4F45');
+
+    var shop = S.settings.shop || {};
+    var brand = $('#brandName'), sub = $('#brandSub');
+    if (brand) brand.textContent = shop.name || 'SV Prime Billing';
+    if (sub) {
+      var typeLabel = S.settings.btype && TYPES[S.settings.btype] ? TYPES[S.settings.btype][lang()] : '';
+      sub.textContent = typeLabel || 'Data on this phone';
+    }
+    var langTag = $('#langBtn .lang-tag');
+    if (langTag) langTag.textContent = lang() === 'te' ? 'EN' : 'తె';
+    var themeUse = $('#themeBtn use');
+    if (themeUse) themeUse.setAttribute('href', dark ? '#i-sun' : '#i-moon');
+    var back = $('#backBtn');
+    if (back) back.setAttribute('aria-label', t('back'));
+
+    document.querySelectorAll('[data-t]').forEach(function (node) {
+      node.textContent = t(node.getAttribute('data-t'));
+    });
+  }
+
+  /* ------------------------------------------------------------- router */
+  function parseHash() {
+    var raw = String(location.hash || '').replace(/^#\/?/, '');
+    var parts = raw.split('/').filter(Boolean);
+    var name = parts[0] || '';
+    var param = parts[1] || '';
+    if (!name) name = S.settings.onboarded ? 'home' : 'setup';
+    if (!S.settings.onboarded && name !== 'setup') name = 'setup';
+    return { name: name, param: param };
+  }
+
+  var TAB_ROUTES = { home: 1, bill: 1, items: 1, credit: 1, dayend: 1 };
+
+  function go(path, replace) {
+    var hash = '#/' + String(path).replace(/^#?\/?/, '');
+    if (replace) {
+      try { history.replaceState(null, '', hash); } catch (e) { location.hash = hash; }
+      render();
+    } else if (location.hash === hash) {
+      render();
+    } else {
+      location.hash = hash;
+    }
+  }
+
+  function render() {
+    var r = parseHash();
+    var screen = SCREENS[r.name] || SCREENS.home;
+    if (!screen) return;
+    current = r;
+    var showTabs = !!TAB_ROUTES[r.name];
+    var tabbar = $('#tabbar');
+    if (tabbar) tabbar.hidden = !showTabs;
+    var view = $('#view');
+    view.classList.toggle('no-tabs', !showTabs);
+    var back = $('#backBtn');
+    if (back) back.hidden = !(r.name === 'receipt' || r.name === 'settings' || r.name === 'customer' || r.name === 'rates');
+    closeSheet(true);
+    view.innerHTML = screen.render(r.param);
+    document.querySelectorAll('.tab').forEach(function (a) {
+      if (a.getAttribute('data-route') === r.name) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    if (screen.after) { try { screen.after(r.param); } catch (e) { console.error(e); } }
+    applyChrome();
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  window.addEventListener('hashchange', render);
+  window.addEventListener('popstate', render);
+
+  /* ------------------------------------------------------------ sheets */
+  function openSheet(html, opts) {
+    var overlay = $('#overlay'), sheet = $('#sheet');
+    if (!overlay || !sheet) return;
+    sheet.innerHTML = '<div class="sheet-grip"></div>' + html;
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (opts && opts.focus) {
+      setTimeout(function () {
+        var f = sheet.querySelector(opts.focus);
+        if (f) { try { f.focus(); } catch (e) {} }
+      }, 60);
+    }
+    if (opts && opts.after) setTimeout(function () { opts.after(sheet); }, 40);
+  }
+  function closeSheet(silent) {
+    var overlay = $('#overlay');
+    if (!overlay || overlay.hidden) return;
+    overlay.hidden = true;
+    document.body.style.overflow = '';
+    if (!silent) $('#sheet').innerHTML = '';
+  }
+
+  /* -------------------------------------------------------- action wiring */
+  document.addEventListener('click', function (ev) {
+    var tgt = ev.target.closest ? ev.target.closest('[data-act]') : null;
+    if (!tgt) return;
+    var act = tgt.getAttribute('data-act');
+    var fn = ACT[act];
+    if (!fn) return;
+    if (tgt.tagName === 'A' && tgt.getAttribute('href') === '#') ev.preventDefault();
+    try { fn(tgt, ev); } catch (e) { console.error('action ' + act, e); toast('Something went wrong'); }
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closeSheet();
+  });
+
+  $('#overlay').addEventListener('click', function (ev) {
+    if (ev.target.id === 'overlay') closeSheet();
+  });
+
+  ACT.closeSheet = function () { closeSheet(); };
+
+  ACT.toggleLang = function () {
+    S.settings.lang = lang() === 'te' ? 'en' : 'te';
+    save(true);
+    render();
+  };
+
+  ACT.toggleTheme = function () {
+    S.settings.theme = S.settings.theme === 'dark' ? 'light' : 'dark';
+    save(true);
+    applyChrome();
+    render();
+  };
+
+  ACT.back = function () {
+    if (history.length > 1) history.back();
+    else go('home', true);
+  };
+
+  ACT.go = function (btn) {
+    go(btn.getAttribute('data-to') || 'home');
+  };
+
+  /* ------------------------------------------------------------ install */
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    installEvent = e;
+    var b = document.getElementById('installTile');
+    if (b) b.classList.remove('hidden');
+  });
+
+  ACT.install = function () {
+    if (installEvent) {
+      installEvent.prompt();
+      installEvent.userChoice.then(function () { installEvent = null; });
+      return;
+    }
+    var ua = navigator.userAgent || '';
+    var ios = /iPad|iPhone|iPod/.test(ua);
+    openSheet(
+      '<h3>' + esc(t('install')) + '</h3>' +
+      '<p class="sheet-sub">' + esc(t('installHint')) + '</p>' +
+      '<div class="card flat" style="margin-top:14px">' +
+      (ios
+        ? '<p class="small">Safari → <b>Share</b> → <b>Add to Home Screen</b></p>'
+        : '<p class="small">Chrome → <b>⋮</b> menu → <b>Add to Home screen</b> / <b>Install app</b></p>') +
+      '</div>' +
+      '<button class="btn btn-primary btn-block btn-lg" style="margin-top:14px" data-act="closeSheet">' + esc(t('done')) + '</button>'
+    );
+  };
+
+  /* ======================================================================
+     Screen: setup (business type, shop details, starter items)
+     ====================================================================== */
+  var setupStep = 1;
+  var setupErr = '';
+
+  function starterItems(typeKey) {
+    var meta = TYPES[typeKey] || TYPES.kirana;
+    var prices = {
+      kirana: [52, 45, 145, 28, 48, 120, 210, 40],
+      restaurant: [30, 45, 160, 220, 120, 15, 25, 90],
+      pan: [20, 10, 15, 20, 10, 20, 20, 2],
+      veg: [40, 35, 30, 40, 60, 50, 60, 10]
+    }[typeKey] || [];
+    return meta.quick.map(function (name, i) {
+      return {
+        id: uid('it'), name: name, nameTe: '', price: prices[i] || 0,
+        unit: meta.unit, mrp: 0, code: '', category: '', fav: true, created: Date.now()
+      };
+    });
+  }
+
+  SCREENS.setup = {
+    render: function () {
+      var step = setupStep;
+      var bar = '<div class="steps">' +
+        [1, 2, 3].map(function (i) { return '<i class="' + (i <= step ? 'on' : '') + '"></i>'; }).join('') +
+        '</div>';
+      var head = '<div class="setup-hero">' +
+        '<div class="logo">₹</div>' +
+        '<h1>' + esc(step === 1 ? t('chooseType') : step === 2 ? t('shopSetup') : t('yourShop')) + '</h1>' +
+        '<p>' + esc(step === 1 ? t('yourData') : step === 2 ? t('upiHint') : t('installHint')) + '</p>' +
+        '</div>';
+
+      if (step === 1) {
+        var cards = Object.keys(TYPES).map(function (k) {
+          var x = TYPES[k];
+          return '<button class="btype" data-act="setupType" data-type="' + k + '" aria-pressed="' +
+            (S.settings.btype === k ? 'true' : 'false') + '">' +
+            '<span class="bt-ic"><svg class="ic"><use href="#' + x.icon + '"/></svg></span>' +
+            '<b>' + esc(x[lang()]) + '</b>' +
+            '<small>' + esc(lang() === 'te' ? x.blurbTe : x.blurbEn) + '</small>' +
+            '</button>';
+        }).join('');
+        return '<div class="view-inner">' + bar + head +
+          '<div class="btype-grid">' + cards + '</div>' +
+          '<div class="field"><span>' + esc(t('language')) + '</span>' +
+          '<div class="seg">' +
+          '<button data-act="setupLang" data-lang="en" aria-pressed="' + (lang() === 'en') + '">English</button>' +
+          '<button data-act="setupLang" data-lang="te" aria-pressed="' + (lang() === 'te') + '">తెలుగు</button>' +
+          '</div></div>' +
+          '<button class="btn btn-primary btn-block btn-lg" style="margin-top:18px" data-act="setupNext">' + esc(t('next')) + '</button>' +
+          '</div>';
+      }
+
+      if (step === 2) {
+        var sh = S.settings.shop || {};
+        return '<div class="view-inner">' + bar + head +
+          (setupErr ? '<p class="small" style="color:var(--danger);margin-bottom:8px">' + esc(setupErr) + '</p>' : '') +
+          '<div class="field"><span>' + esc(t('shopName')) + ' *</span>' +
+          '<input class="input input-lg" id="fShop" value="' + esc(sh.name || '') + '" placeholder="Sri Lakshmi Kirana Store" autocomplete="organization"></div>' +
+          '<div class="field"><span>' + esc(t('ownerName')) + '</span>' +
+          '<input class="input" id="fOwner" value="' + esc(sh.owner || '') + '" placeholder="' + esc(S.settings.lang === 'te' ? 'మీ పేరు' : 'Your name') + '" autocomplete="name"></div>' +
+          '<div class="field"><span>' + esc(t('phone')) + '</span>' +
+          '<input class="input" id="fPhone" type="tel" inputmode="numeric" value="' + esc(sh.phone || '') + '" placeholder="98765 43210" autocomplete="tel"></div>' +
+          '<div class="field"><span>' + esc(t('address')) + '</span>' +
+          '<input class="input" id="fAddr" value="' + esc(sh.address || '') + '" placeholder="' + esc(S.settings.lang === 'te' ? 'ఊరు, ప్రాంతం' : 'Area, town') + '"></div>' +
+          '<div class="field"><span>' + esc(t('upiId')) + '</span>' +
+          '<input class="input" id="fUpi" value="' + esc(sh.upi || '') + '" placeholder="shopname@okicici" autocapitalize="off" spellcheck="false"></div>' +
+          '<p class="input-hint">' + esc(t('upiHint')) + '</p>' +
+          '<div class="btn-row" style="margin-top:18px">' +
+          '<button class="btn" data-act="setupBack">' + esc(t('back')) + '</button>' +
+          '<button class="btn btn-primary" data-act="setupNext">' + esc(t('next')) + '</button>' +
+          '</div></div>';
+      }
+
+      var count = S.items.length;
+      return '<div class="view-inner">' + bar + head +
+        '<div class="card">' +
+        '<div class="row between"><b>' + esc(S.settings.shop.name || '') + '</b>' +
+        '<span class="badge brand">' + esc(S.settings.btype ? TYPES[S.settings.btype][lang()] : '') + '</span></div>' +
+        '<p class="small muted" style="margin-top:6px">' + esc(S.settings.shop.upi || t('upiMissing')) + '</p>' +
+        '</div>' +
+        '<div class="card" style="margin-top:12px">' +
+        '<div class="row between"><span>' + esc(t('items')) + '</span><b>' + num(count) + '</b></div>' +
+        '<p class="small muted" style="margin-top:6px">' + esc(t('stockHint')) + '</p>' +
+        '</div>' +
+        '<button class="btn btn-primary btn-block btn-lg" style="margin-top:18px" data-act="setupFinish">' + esc(t('start')) + '</button>' +
+        '<button class="btn btn-ghost btn-block" style="margin-top:10px" data-act="setupBack">' + esc(t('back')) + '</button>' +
+        '</div>';
+    }
+  };
+
+  ACT.setupType = function (btn) {
+    S.settings.btype = btn.getAttribute('data-type');
+    save();
+    render();
+  };
+
+  ACT.setupLang = function (btn) {
+    S.settings.lang = btn.getAttribute('data-lang') === 'te' ? 'te' : 'en';
+    save();
+    render();
+  };
+
+  ACT.setupNext = function () {
+    if (setupStep === 1) {
+      if (!S.settings.btype) { toast(t('chooseType')); return; }
+      setupStep = 2;
+      setupErr = '';
+      render();
+      return;
+    }
+    if (setupStep === 2) {
+      var name = ($('#fShop') || {}).value || '';
+      name = name.trim();
+      if (!name) { setupErr = t('shopName') + ' — ' + t('required'); render(); return; }
+      var upi = (($('#fUpi') || {}).value || '').trim();
+      if (upi && upi.indexOf('@') < 0) { setupErr = t('upiId') + ' — ' + t('upiHint'); render(); return; }
+      S.settings.shop = {
+        name: name,
+        owner: (($('#fOwner') || {}).value || '').trim(),
+        phone: (($('#fPhone') || {}).value || '').trim(),
+        address: (($('#fAddr') || {}).value || '').trim(),
+        upi: upi,
+        gstin: S.settings.shop.gstin || ''
+      };
+      if (!S.items.length) S.items = starterItems(S.settings.btype);
+      save(true);
+      setupStep = 3;
+      setupErr = '';
+      render();
+      return;
+    }
+    ACT.setupFinish();
+  };
+
+  ACT.setupBack = function () {
+    if (setupStep > 1) { setupStep -= 1; setupErr = ''; render(); }
+  };
+
+  ACT.setupFinish = function () {
+    S.settings.onboarded = true;
+    save(true);
+    setupStep = 1;
+    go('home', true);
+    toast(t('saved'));
+  };
+
+  /* ======================================================================
+     Screen: home
+     ====================================================================== */
+  function billsOfDay(key) {
+    return S.bills.filter(function (b) { return dayKey(b.ts) === key; });
+  }
+  function dayTotals(key) {
+    var out = { total: 0, cash: 0, upi: 0, credit: 0, count: 0, items: 0 };
+    billsOfDay(key).forEach(function (b) {
+      out.total += n(b.total);
+      out.count += 1;
+      out.cash += n(b.pay && b.pay.cash);
+      out.upi += n(b.pay && b.pay.upi);
+      out.credit += n(b.pay && b.pay.credit);
+      (b.items || []).forEach(function (l) { out.items += n(l.qty); });
+    });
+    return out;
+  }
+  function outstanding() {
+    var bal = {};
+    S.ledger.forEach(function (e) {
+      if (!e.customerId) return;
+      bal[e.customerId] = (bal[e.customerId] || 0) + (e.type === 'credit' ? n(e.amount) : -n(e.amount));
+    });
+    var total = 0;
+    Object.keys(bal).forEach(function (k) { if (bal[k] > 0) total += bal[k]; });
+    return { byCustomer: bal, total: total };
+  }
+
+  SCREENS.home = {
+    render: function () {
+      var today = dayKey();
+      var d = dayTotals(today);
+      var out = outstanding();
+      var recent = S.bills.slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 4);
+      var typeKey = S.settings.btype || 'kirana';
+
+      var tiles = [
+        { act: 'go', to: 'items', icon: 'i-box', title: t('items'), sub: num(S.items.length) + ' ' + t('itemsCount') },
+        { act: 'go', to: 'credit', icon: 'i-users', title: t('credit'), sub: out.total > 0 ? money(out.total) + ' ' + t('owes') : t('noCustomers') },
+        { act: 'go', to: 'dayend', icon: 'i-chart', title: t('dayEnd'), sub: t('todaySales') },
+        typeKey === 'veg'
+          ? { act: 'go', to: 'rates', icon: 'i-store', title: t('rates'), sub: t('todaysRates') }
+          : { act: 'go', to: 'settings', icon: 'i-settings', title: t('settings'), sub: t('yourShop') },
+        { act: 'install', icon: 'i-download', title: t('install'), sub: t('offlineReady') }
+      ].slice(0, 6);
+
+      var tilesHtml = tiles.map(function (x) {
+        return '<button class="tile" data-act="' + x.act + '"' + (x.to ? ' data-to="' + x.to + '"' : '') + '>' +
+          '<span class="tile-ic"><svg class="ic"><use href="#' + x.icon + '"/></svg></span>' +
+          '<span><b>' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></span></button>';
+      }).join('');
+
+      var recentHtml = recent.length
+        ? '<div class="list">' + recent.map(function (b) {
+            var mode = b.pay && b.pay.mode;
+            var badge = mode === 'credit' ? 'danger' : mode === 'split' ? 'gold' : mode === 'upi' ? 'gold' : 'ok';
+            return '<button class="lrow" data-act="openBill" data-id="' + esc(b.id) + '">' +
+              '<span class="avatar">' + esc((b.customerName || t('bill')).slice(0, 1).toUpperCase()) + '</span>' +
+              '<span class="lmain"><b>' + esc(b.customerName || (t('bill') + ' #' + b.no)) + '</b>' +
+              '<small>' + esc(timeLabel(b.ts)) + ' · ' + esc((b.items || []).length + ' ' + t('itemsCount')) + ' · ' + esc(t(mode === 'credit' ? 'onCredit' : mode)) + '</small></span>' +
+              '<span class="lend">' + esc(money(b.total)) + '<small>' + esc('#' + b.no) + '</small></span>' +
+              '</button>';
+          }).join('') + '</div>'
+        : '<div class="empty"><b>' + esc(t('noBills')) + '</b>' + esc(t('start')) + '</div>';
+
+      return '<div class="view-inner">' +
+        '<div class="card card-hero">' +
+        '<div class="row between"><span class="hero-label">' + esc(t('todaySales')) + '</span>' +
+        '<span class="badge" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.18);color:#FBF7EE">' + esc(dayLabel(today)) + '</span></div>' +
+        '<div class="hero-amount num"><span class="cur">₹</span>' + esc(num(round2(d.total))) + '</div>' +
+        '<div class="hero-grid">' +
+        '<div class="hero-cell"><span>' + esc(t('bills')) + '</span><b class="num">' + num(d.count) + '</b></div>' +
+        '<div class="hero-cell"><span>' + esc(t('cash')) + '</span><b class="num">' + esc(money(d.cash)) + '</b></div>' +
+        '<div class="hero-cell"><span>' + esc(t('upi')) + '</span><b class="num">' + esc(money(d.upi)) + '</b></div>' +
+        '</div></div>' +
+
+        '<button class="btn btn-primary btn-block btn-lg" style="margin-top:14px" data-act="newBill">' +
+        '<svg class="ic"><use href="#i-plus"/></svg>' + esc(t('newBillShort')) + '</button>' +
+
+        '<div class="tiles">' + tilesHtml + '</div>' +
+
+        '<div class="row between" style="margin-top:20px">' +
+        '<h2 class="page-title" style="font-size:16px">' + esc(t('billHistory')) + '</h2>' +
+        '<button class="btn btn-ghost btn-sm" data-act="go" data-to="dayend">' + esc(t('viewAll')) + '</button>' +
+        '</div>' + recentHtml +
+        '</div>';
+    }
+  };
+
+  ACT.newBill = function () {
+    cart = [];
+    billCtx = { table: '', kind: 'dine', note: '' };
+    go('bill');
+  };
+
+  /* ======================================================================
+     Screen: items
+     ====================================================================== */
+  function itemRow(it) {
+    return '<button class="lrow" data-act="editItem" data-id="' + esc(it.id) + '">' +
+      '<span class="avatar">' + esc((it.name || '?').slice(0, 1).toUpperCase()) + '</span>' +
+      '<span class="lmain"><b>' + esc(it.name) + '</b>' +
+      '<small>' + esc([it.category, it.code].filter(Boolean).join(' · ') || t('allItems')) + '</small></span>' +
+      '<span class="lend num">' + esc(money(it.price)) +
+      '<small>' + esc('/ ' + (it.unit || TYPES[S.settings.btype || 'kirana'].unit)) + '</small></span>' +
+      '</button>';
+  }
+
+  SCREENS.items = {
+    render: function () {
+      var q = SCREENS.items._q || '';
+      var list = S.items.slice().sort(function (a, b) {
+        return (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || String(a.name).localeCompare(String(b.name));
+      });
+      if (q) {
+        var needle = q.toLowerCase();
+        list = list.filter(function (it) {
+          return (it.name || '').toLowerCase().indexOf(needle) >= 0 ||
+            (it.code || '').toLowerCase().indexOf(needle) >= 0 ||
+            (it.category || '').toLowerCase().indexOf(needle) >= 0;
+        });
+      }
+      return '<div class="view-inner">' +
+        '<div class="row between"><div><h1 class="page-title">' + esc(t('items')) + '</h1>' +
+        '<p class="page-sub">' + esc(num(S.items.length) + ' ' + t('itemsCount')) + '</p></div>' +
+        '<button class="btn btn-primary btn-sm" data-act="newItem"><svg class="ic"><use href="#i-plus"/></svg>' + esc(t('add')) + '</button></div>' +
+        '<div class="field" style="margin-top:12px"><div class="input-wrap">' +
+        '<svg class="ic"><use href="#i-search"/></svg>' +
+        '<input class="input" id="itemSearch" data-filter="items" placeholder="' + esc(t('search')) + '" value="' + esc(q) + '" autocomplete="off">' +
+        '</div></div>' +
+        (list.length
+          ? '<div class="list">' + list.map(itemRow).join('') + '</div>'
+          : '<div class="empty"><b>' + esc(q ? t('noData') : t('noItems')) + '</b>' +
+            (q ? '' : '<button class="btn btn-gold btn-sm" style="margin-top:12px" data-act="seedItems">' + esc(t('add')) + ' ' + esc(TYPES[S.settings.btype || 'kirana'][lang()]) + ' ' + esc(t('items')) + '</button>') +
+            '</div>') +
+        '</div>';
+    }
+  };
+
+  document.addEventListener('input', function (ev) {
+    var input = ev.target;
+    if (!input || !input.getAttribute) return;
+    var f = input.getAttribute('data-filter');
+    if (f === 'items') {
+      SCREENS.items._q = input.value;
+      var q = input.value.toLowerCase().trim();
+      var rows = document.querySelectorAll('#view .list .lrow');
+      rows.forEach(function (row) {
+        var hay = (row.textContent || '').toLowerCase();
+        row.style.display = !q || hay.indexOf(q) >= 0 ? '' : 'none';
+      });
+    }
+    if (f === 'billItems') {
+      var q2 = input.value.toLowerCase().trim();
+      document.querySelectorAll('#view .itemgrid .itemcard').forEach(function (card) {
+        var hay = (card.getAttribute('data-name') || '').toLowerCase();
+        card.style.display = !q2 || hay.indexOf(q2) >= 0 ? '' : 'none';
+      });
+    }
+  });
+
+  ACT.seedItems = function () {
+    var type = S.settings.btype || 'kirana';
+    var have = {};
+    S.items.forEach(function (it) { have[(it.name || '').toLowerCase()] = 1; });
+    var added = 0;
+    starterItems(type).forEach(function (it) {
+      if (!have[(it.name || '').toLowerCase()]) { S.items.push(it); added += 1; }
+    });
+    save(true);
+    toast(added + ' ' + t('items'));
+    render();
+  };
+
+  ACT.newItem = function () { openItemSheet(null); };
+  ACT.editItem = function (btn) {
+    var it = S.items.filter(function (x) { return x.id === btn.getAttribute('data-id'); })[0];
+    if (it) openItemSheet(it);
+  };
+
+  function openItemSheet(it) {
+    var isNew = !it;
+    it = it || { id: '', name: '', price: '', unit: TYPES[S.settings.btype || 'kirana'].unit, category: '', mrp: '', code: '', fav: true };
+    openSheet(
+      '<h3>' + esc(isNew ? t('newItem') : t('edit')) + '</h3>' +
+      '<p class="sheet-sub">' + esc(t('stockHint')) + '</p>' +
+      '<div class="field"><span>' + esc(t('name')) + ' *</span>' +
+      '<input class="input input-lg" id="itName" value="' + esc(it.name) + '" placeholder="' + esc(TYPES[S.settings.btype || 'kirana'].quick[0]) + '"></div>' +
+      '<div class="inline-2">' +
+      '<div class="field"><span>' + esc(t('price')) + '</span>' +
+      '<input class="input" id="itPrice" type="number" inputmode="decimal" step="0.01" value="' + esc(it.price) + '" placeholder="0"></div>' +
+      '<div class="field"><span>' + esc(t('unit')) + '</span>' +
+      '<input class="input" id="itUnit" value="' + esc(it.unit) + '" placeholder="pcs / kg / plate"></div>' +
+      '</div>' +
+      '<div class="inline-2">' +
+      '<div class="field"><span>' + esc(t('category')) + '</span>' +
+      '<input class="input" id="itCat" value="' + esc(it.category || '') + '" placeholder="' + esc(t('veg')) + '"></div>' +
+      '<div class="field"><span>' + esc(t('code')) + '</span>' +
+      '<input class="input" id="itCode" value="' + esc(it.code || '') + '" inputmode="numeric" placeholder="8901234567890"></div>' +
+      '</div>' +
+      '<div class="btn-row" style="margin-top:16px">' +
+      '<button class="btn" data-act="closeSheet">' + esc(t('cancel')) + '</button>' +
+      '<button class="btn btn-primary" data-act="saveItem" data-id="' + esc(it.id) + '">' + esc(t('save')) + '</button>' +
+      '</div>' +
+      (isNew ? '' : '<button class="btn btn-danger btn-block" style="margin-top:10px" data-act="deleteItem" data-id="' + esc(it.id) + '">' + esc(t('delete')) + '</button>'),
+      { focus: '#itName' }
+    );
+  }
+
+  ACT.saveItem = function (btn) {
+    var id = btn.getAttribute('data-id');
+    var name = (($('#itName') || {}).value || '').trim();
+    if (!name) { toast(t('name') + ' — ' + t('required')); return; }
+    var payload = {
+      name: name,
+      price: round2((($('#itPrice') || {}).value || 0)),
+      unit: (($('#itUnit') || {}).value || '').trim() || 'pcs',
+      category: (($('#itCat') || {}).value || '').trim(),
+      code: (($('#itCode') || {}).value || '').trim()
+    };
+    if (id) {
+      S.items = S.items.map(function (x) { return x.id === id ? Object.assign({}, x, payload) : x; });
+    } else {
+      S.items.push(Object.assign({ id: uid('it'), fav: true, mrp: 0, created: Date.now() }, payload));
+    }
+    save(true);
+    closeSheet();
+    toast(t('saved'));
+    render();
+  };
+
+  ACT.deleteItem = function (btn) {
+    var id = btn.getAttribute('data-id');
+    if (!confirm(t('confirmDelete'))) return;
+    S.items = S.items.filter(function (x) { return x.id !== id; });
+    save(true);
+    closeSheet();
+    render();
+  };
+
+  /* ======================================================================
+     Screen: daily rate board (vegetable market)
+     ====================================================================== */
+  SCREENS.rates = {
+    render: function () {
+      var key = dayKey();
+      var board = S.rates[key] || {};
+      var prevKey = Object.keys(S.rates).filter(function (k) { return k < key; }).sort().pop();
+      var prev = prevKey ? S.rates[prevKey] : {};
+      ratesDraft = {};
+      var rows = S.items.map(function (it) {
+        var val = board[it.id] != null ? board[it.id] : (prev[it.id] != null ? prev[it.id] : '');
+        ratesDraft[it.id] = val;
+        return '<div class="lrow" style="gap:8px">' +
+          '<span class="lmain"><b>' + esc(it.name) + '</b><small>' + esc(t('perKg')) + (prev[it.id] != null && board[it.id] == null ? ' · ' + t('rateFor') + ' ' + money(prev[it.id]) : '') + '</small></span>' +
+          '<span class="rate-input"><span>₹</span><input type="number" inputmode="decimal" step="1" data-rate="' + esc(it.id) + '" value="' + esc(val) + '" placeholder="0"></span>' +
+          '</div>';
+      }).join('');
+      return '<div class="view-inner">' +
+        '<div class="row between"><div><h1 class="page-title">' + esc(t('rates')) + '</h1>' +
+        '<p class="page-sub">' + esc(dayLabel(key)) + '</p></div>' +
+        '<span class="badge gold">' + esc(t('perKg')) + '</span></div>' +
+        (S.items.length ? '<div class="list" style="margin-top:14px">' + rows + '</div>' +
+          '<button class="btn btn-primary btn-block btn-lg" style="margin-top:16px" data-act="saveRates">' + esc(t('saveRates')) + '</button>'
+          : '<div class="empty"><b>' + esc(t('noItems')) + '</b>' + esc(t('addItemsFirst')) + '</div>') +
+        '</div>';
+    }
+  };
+
+  ACT.saveRates = function () {
+    var key = dayKey();
+    var board = {};
+    document.querySelectorAll('[data-rate]').forEach(function (inp) {
+      var v = inp.value;
+      if (v !== '' && !isNaN(Number(v))) board[inp.getAttribute('data-rate')] = round2(v);
+    });
+    S.rates[key] = board;
+    save(true);
+    toast(t('rateSaved'));
+    render();
+  };
+
+  /* ======================================================================
+     Screen: bill (billing counter)
+     ====================================================================== */
+  function typeMeta() { return TYPES[S.settings.btype || 'kirana']; }
+
+  function todayRate(item) {
+    var board = S.rates[dayKey()] || {};
+    if (board[item.id] != null) return n(board[item.id]);
+    var keys = Object.keys(S.rates).filter(function (k) { return k <= dayKey(); }).sort();
+    for (var i = keys.length - 1; i >= 0; i--) {
+      if (S.rates[keys[i]][item.id] != null) return n(S.rates[keys[i]][item.id]);
+    }
+    return n(item.price);
+  }
+
+  function linePrice(item) {
+    return S.settings.btype === 'veg' ? todayRate(item) : n(item.price);
+  }
+
+  function cartTotals() {
+    var sub = 0;
+    cart.forEach(function (l) { sub += round2(n(l.price) * n(l.qty)); });
+    sub = round2(sub);
+    var total = Math.round(sub);
+    return { sub: sub, round: round2(total - sub), total: total };
+  }
+
+  function findLine(itemId) {
+    for (var i = 0; i < cart.length; i++) if (cart[i].itemId === itemId) return cart[i];
+    return null;
+  }
+
+  function addToCart(item, qty, priceOverride) {
+    var line = findLine(item.id);
+    var price = priceOverride != null ? round2(priceOverride) : linePrice(item);
+    if (line) {
+      line.qty = round2(n(line.qty) + n(qty));
+      if (priceOverride != null) line.price = price;
+    } else {
+      cart.push({
+        itemId: item.id, name: item.name, unit: item.unit || typeMeta().unit,
+        price: price, qty: round2(qty)
+      });
+    }
+    save();
+  }
+
+  SCREENS.bill = {
+    render: function () {
+      var type = S.settings.btype || 'kirana';
+      var meta = typeMeta();
+      var totals = cartTotals();
+      var isRest = type === 'restaurant';
+      var isVeg = type === 'veg';
+      var board = S.rates[dayKey()] || {};
+      var missingRates = isVeg && S.items.filter(function (it) { return board[it.id] == null; }).length;
+
+      var head = '<div class="row between"><div><h1 class="page-title">' + esc(t('newBill')) + '</h1>' +
+        '<p class="page-sub">' + esc(meta[lang()]) + ' · ' + esc(dayLabel(dayKey())) + '</p></div>' +
+        '<span class="badge brand">' + esc('#' + (S.counters.bill + 1)) + '</span></div>';
+
+      var restCtx = isRest
+        ? '<div class="chiprow" style="margin-top:12px">' +
+          '<button class="chip" data-act="setKind" data-kind="dine" aria-pressed="' + (billCtx.kind === 'dine') + '">' + esc(t('table')) + '</button>' +
+          '<button class="chip" data-act="setKind" data-kind="parcel" aria-pressed="' + (billCtx.kind === 'parcel') + '">' + esc(t('parcel')) + '</button>' +
+          (billCtx.kind === 'dine'
+            ? '<button class="chip" data-act="pickTable" aria-pressed="' + (billCtx.table ? 'true' : 'false') + '">' +
+              esc(billCtx.table ? t('table') + ' ' + billCtx.table : t('tableNo')) + '</button>'
+            : '') +
+          '</div>'
+        : '';
+
+      var vegCtx = isVeg
+        ? '<button class="lrow" style="margin-top:12px;min-height:52px" data-act="go" data-to="rates">' +
+          '<span class="avatar" style="background:var(--gold-soft);color:var(--gold-ink)">₹</span>' +
+          '<span class="lmain"><b>' + esc(t('todaysRates')) + '</b><small>' +
+          esc(missingRates ? missingRates + '/' + S.items.length + ' ' + t('rates') + ' — ' + t('setRates') : t('rateSaved')) + '</small></span>' +
+          '<svg class="ic" style="color:var(--muted)"><use href="#i-edit"/></svg></button>'
+        : '';
+
+      var searchRow = '<div class="field" style="margin-top:12px"><div class="row" style="gap:8px">' +
+        '<div class="input-wrap" style="flex:1"><svg class="ic"><use href="#i-search"/></svg>' +
+        '<input class="input" id="billSearch" data-filter="billItems" placeholder="' + esc(t('search')) + '" autocomplete="off"></div>' +
+        '<button class="icon-btn" style="width:46px;height:46px" data-act="scan" aria-label="' + esc(t('scan')) + '"><svg class="ic"><use href="#i-scan"/></svg></button>' +
+        '</div></div>';
+
+      var items = S.items.slice().sort(function (a, b) {
+        return (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || String(a.name).localeCompare(String(b.name));
+      });
+      var grid = items.length
+        ? '<div class="itemgrid">' + items.map(function (it) {
+            var line = findLine(it.id);
+            var price = linePrice(it);
+            return '<button class="itemcard' + (line ? ' in-cart' : '') + '" data-act="tapItem" data-id="' + esc(it.id) + '" data-name="' + esc(it.name) + '">' +
+              (line ? '<span class="qbadge">' + esc(line.qty) + '</span>' : '') +
+              '<b>' + esc(it.name) + '</b>' +
+              '<span class="iprice num">' + esc(money(price)) + '</span>' +
+              '<span class="iunit">' + esc('/ ' + (it.unit || meta.unit)) + '</span>' +
+              '</button>';
+          }).join('') + '</div>'
+        : '<div class="empty"><b>' + esc(t('noItems')) + '</b>' + esc(t('addItemsFirst')) +
+          '<div style="margin-top:12px"><button class="btn btn-gold btn-sm" data-act="go" data-to="items">' + esc(t('add')) + '</button></div></div>';
+
+      var cartHtml = cart.length
+        ? '<div class="section-title">' + esc(t('bill')) + ' · ' + cart.length + '</div><div class="cart">' +
+          cart.map(function (l, idx) {
+            return '<div class="cline">' +
+              '<div><div class="cname">' + esc(l.name) + '</div>' +
+              '<div class="cmeta">' + esc(money(l.price) + ' × ' + l.qty + ' ' + (l.unit || '')) + '</div></div>' +
+              '<div class="camount num">' + esc(money(round2(l.price * l.qty))) + '</div>' +
+              '<div class="cctl">' +
+              '<span class="stepper">' +
+              '<button data-act="qtyMinus" data-idx="' + idx + '" aria-label="minus"><svg class="ic"><use href="#i-minus"/></svg></button>' +
+              '<span class="qv num">' + esc(l.qty) + '</span>' +
+              '<button data-act="qtyPlus" data-idx="' + idx + '" aria-label="plus"><svg class="ic"><use href="#i-plus"/></svg></button>' +
+              '</span>' +
+              (type === 'veg' || l.unit === 'kg'
+                ? '<button class="btn btn-sm btn-ghost" data-act="editWeight" data-idx="' + idx + '">' + esc(t('weight')) + '</button>'
+                : '') +
+              '<button class="cdel" data-act="lineDel" data-idx="' + idx + '" aria-label="' + esc(t('delete')) + '"><svg class="ic"><use href="#i-trash"/></svg></button>' +
+              '</div></div>';
+          }).join('') + '</div>'
+        : '<div class="empty"><b>' + esc(t('cartEmpty')) + '</b>' + esc(t('search')) + '</div>';
+
+      var bar = '<div class="totalbar">' +
+        '<div class="tl"><span>' + esc(t('total')) + '</span>' +
+        '<div class="tamount num"><span class="cur">₹</span>' + esc(num(totals.total)) + '</div></div>' +
+        (isRest ? '<button class="btn btn-sm" data-act="kitchenSlip" ' + (cart.length ? '' : 'disabled') + '>' + esc(t('kitchen')) + '</button>' : '') +
+        '<button class="btn btn-gold btn-lg" data-act="charge"' + (cart.length ? '' : ' disabled') + '>' + esc(t('charge')) + '</button>' +
+        '</div>';
+
+      return '<div class="view-inner has-totalbar">' + head + restCtx + vegCtx + searchRow + grid +
+        cartHtml + bar + '</div>';
+    }
+  };
+
+  ACT.setKind = function (btn) {
+    billCtx.kind = btn.getAttribute('data-kind');
+    if (billCtx.kind === 'parcel') billCtx.table = '';
+    render();
+  };
+
+  ACT.pickTable = function () {
+    var tables = [];
+    for (var i = 1; i <= 12; i++) tables.push(String(i));
+    openSheet(
+      '<h3>' + esc(t('tableNo')) + '</h3>' +
+      '<p class="sheet-sub">' + esc(t('table')) + '</p>' +
+      '<div class="tablegrid" style="margin-top:14px">' +
+      tables.map(function (n0) {
+        return '<button class="tablebtn" data-act="setTable" data-table="' + n0 + '" aria-pressed="' + (billCtx.table === n0) + '">' + esc(n0) + '</button>';
+      }).join('') +
+      '</div>' +
+      '<button class="btn btn-block" style="margin-top:14px" data-act="closeSheet">' + esc(t('cancel')) + '</button>'
+    );
+  };
+
+  ACT.setTable = function (btn) {
+    billCtx.table = btn.getAttribute('data-table');
+    billCtx.kind = 'dine';
+    closeSheet();
+    render();
+  };
+
+  ACT.tapItem = function (btn) {
+    var id = btn.getAttribute('data-id');
+    var item = S.items.filter(function (x) { return x.id === id; })[0];
+    if (!item) return;
+    if (S.settings.btype === 'veg') {
+      var board = S.rates[dayKey()] || {};
+      if (board[item.id] == null) { openRatePrompt(item); return; }
+      openWeightSheet(item, null);
+      return;
+    }
+    addToCart(item, 1);
+    render();
+  };
+
+  ACT.qtyPlus = function (btn) {
+    var idx = Number(btn.getAttribute('data-idx'));
+    if (!cart[idx]) return;
+    cart[idx].qty = round2(n(cart[idx].qty) + 1);
+    save();
+    render();
+  };
+
+  ACT.qtyMinus = function (btn) {
+    var idx = Number(btn.getAttribute('data-idx'));
+    if (!cart[idx]) return;
+    cart[idx].qty = round2(n(cart[idx].qty) - 1);
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    save();
+    render();
+  };
+
+  ACT.lineDel = function (btn) {
+    var idx = Number(btn.getAttribute('data-idx'));
+    cart.splice(idx, 1);
+    save();
+    render();
+  };
+
+  ACT.clearCart = function () {
+    cart = [];
+    render();
+  };
+
+  /* ------------------------------------------------------ quick rate */
+  function openRatePrompt(item) {
+    openSheet(
+      '<h3>' + esc(item.name) + '</h3>' +
+      '<p class="sheet-sub">' + esc(t('setRates') + ' · ' + t('perKg')) + '</p>' +
+      '<div class="field"><span>' + esc(t('rate') + ' / ' + (item.unit || 'kg')) + '</span>' +
+      '<div class="input-wrap"><span style="position:absolute;left:14px;color:var(--muted);font-weight:600">₹</span>' +
+      '<input class="input input-lg num" id="quickRate" type="number" inputmode="decimal" step="1" style="padding-left:30px" placeholder="0"></div></div>' +
+      '<div class="btn-row" style="margin-top:14px">' +
+      '<button class="btn" data-act="closeSheet">' + esc(t('cancel')) + '</button>' +
+      '<button class="btn btn-primary" data-act="saveQuickRate" data-id="' + esc(item.id) + '">' + esc(t('next')) + '</button>' +
+      '</div>', { focus: '#quickRate' }
+    );
+  }
+
+  ACT.saveQuickRate = function (btn) {
+    var id = btn.getAttribute('data-id');
+    var val = round2((($('#quickRate') || {}).value || 0));
+    var item = S.items.filter(function (x) { return x.id === id; })[0];
+    if (!item) return;
+    if (!val) { toast(t('rate')); return; }
+    var key = dayKey();
+    S.rates[key] = S.rates[key] || {};
+    S.rates[key][id] = val;
+    save(true);
+    closeSheet();
+    openWeightSheet(item, null);
+  };
+
+  /* ---------------------------------------------------- weight keypad */
+  var weightBuf = '';
+
+  function openWeightSheet(item, idx) {
+    var line = idx != null ? cart[idx] : null;
+    weightBuf = line ? String(line.qty) : '';
+    var price = line ? n(line.price) : linePrice(item);
+    var unitLabel = (item.unit || 'kg');
+    openSheet(
+      '<h3>' + esc(item.name) + '</h3>' +
+      '<p class="sheet-sub">' + esc(money(price) + ' / ' + unitLabel) + '</p>' +
+      '<div class="weight-display" style="margin-top:14px">' +
+      '<b class="num" id="wDisp">' + esc(weightBuf || '0') + '</b> <span>' + esc(unitLabel) + '</span>' +
+      '<div class="muted small" id="wAmt" style="margin-top:4px">' + esc(money(0)) + '</div>' +
+      '</div>' +
+      '<div class="chiprow" style="margin-top:10px">' +
+      ['0.25', '0.5', '1', '2', '5'].map(function (v) {
+        return '<button class="chip" data-act="wQuick" data-v="' + v + '">' + esc(v) + '</button>';
+      }).join('') +
+      '</div>' +
+      '<div class="keypad">' +
+      ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map(function (k) {
+        return '<button data-act="wKey" data-k="' + esc(k) + '">' + esc(k) + '</button>';
+      }).join('') +
+      '</div>' +
+      '<div class="btn-row" style="margin-top:12px">' +
+      '<button class="btn" data-act="closeSheet">' + esc(t('cancel')) + '</button>' +
+      '<button class="btn btn-primary" data-act="wSave" data-id="' + esc(item.id) + '" data-idx="' + (idx == null ? '' : idx) + '">' +
+      esc(idx != null ? t('save') : t('add')) + '</button>' +
+      '</div>',
+      { after: function () { updateWeightSheet(price); } }
+    );
+  }
+
+  function updateWeightSheet(price) {
+    var disp = $('#wDisp'), amt = $('#wAmt');
+    if (disp) disp.textContent = weightBuf || '0';
+    if (amt) amt.textContent = money(round2(n(weightBuf) * n(price)));
+  }
+
+  function currentWeightPrice() {
+    var id = $('#sheet').querySelector('[data-act="wSave"]');
+    var itemId = id ? id.getAttribute('data-id') : '';
+    var item = S.items.filter(function (x) { return x.id === itemId; })[0];
+    return item ? linePrice(item) : 0;
+  }
+
+  ACT.wKey = function (btn) {
+    var k = btn.getAttribute('data-k');
+    if (k === '⌫') weightBuf = weightBuf.slice(0, -1);
+    else if (k === '.') { if (weightBuf.indexOf('.') < 0) weightBuf = (weightBuf || '0') + '.'; }
+    else weightBuf = (weightBuf + k).replace(/^0+(?=\d)/, '');
+    if (weightBuf.length > 7) weightBuf = weightBuf.slice(0, 7);
+    updateWeightSheet(currentWeightPrice());
+  };
+
+  ACT.wQuick = function (btn) {
+    weightBuf = btn.getAttribute('data-v');
+    updateWeightSheet(currentWeightPrice());
+  };
+
+  ACT.wSave = function (btn) {
+    var itemId = btn.getAttribute('data-id');
+    var idxRaw = btn.getAttribute('data-idx');
+    var qty = round2(weightBuf);
+    if (!qty || qty <= 0) { toast(t('weight')); return; }
+    var item = S.items.filter(function (x) { return x.id === itemId; })[0];
+    if (!item) return;
+    if (idxRaw !== '' && idxRaw != null) {
+      var idx = Number(idxRaw);
+      if (cart[idx]) cart[idx].qty = qty;
+    } else {
+      addToCart(item, qty);
+    }
+    save();
+    closeSheet();
+    render();
+  };
+
+  ACT.editWeight = function (btn) {
+    var idx = Number(btn.getAttribute('data-idx'));
+    var line = cart[idx];
+    if (!line) return;
+    var item = S.items.filter(function (x) { return x.id === line.itemId; })[0] ||
+      { id: line.itemId, name: line.name, unit: line.unit, price: line.price };
+    openWeightSheet(item, idx);
+  };
+
+  /* ======================================================================
+     Payment, UPI QR, saving the bill
+     ====================================================================== */
+  function upiUri(amount, note) {
+    var s = S.settings.shop || {};
+    if (!s.upi) return '';
+    var q = 'pa=' + encodeURIComponent(s.upi) +
+      '&pn=' + encodeURIComponent(s.name || 'Shop') +
+      '&am=' + (Math.round(n(amount) * 100) / 100).toFixed(2) +
+      '&cu=INR';
+    if (note) q += '&tn=' + encodeURIComponent(note);
+    return 'upi://pay?' + q;
+  }
+
+  function qrSvg(text, size) {
+    try {
+      if (typeof qrcode !== 'function') return '';
+      var qr = qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      var svg = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
+      return svg.replace('<svg', '<svg style="width:100%;max-width:' + (size || 230) + 'px;height:auto"');
+    } catch (e) {
+      console.error('qr failed', e);
+      return '';
+    }
+  }
+
+  var payDraft = { mode: '', cash: 0, upi: 0, credit: 0, customerId: '', customerName: '', customerPhone: '' };
+
+  ACT.charge = function () {
+    if (!cart.length) { toast(t('cartEmpty')); return; }
+    payDraft = { mode: '', cash: 0, upi: 0, credit: 0, customerId: '', customerName: '', customerPhone: '' };
+    openPaySheet('choose');
+  };
+
+  function openPaySheet(step) {
+    var totals = cartTotals();
+    var total = totals.total;
+    var body = '';
+
+    if (step === 'choose') {
+      body = '<div class="pay-grid">' +
+        '<button class="paybtn cash" data-act="payMode" data-mode="cash"><svg class="ic"><use href="#i-cash"/></svg>' + esc(t('cash')) + '</button>' +
+        '<button class="paybtn upi" data-act="payMode" data-mode="upi"><svg class="ic"><use href="#i-qr"/></svg>' + esc(t('upi')) + '</button>' +
+        '<button class="paybtn split" data-act="payMode" data-mode="split"><svg class="ic"><use href="#i-card"/></svg>' + esc(t('split')) + '</button>' +
+        '<button class="paybtn credit" data-act="payMode" data-mode="credit"><svg class="ic"><use href="#i-users"/></svg>' + esc(t('onCredit')) + '</button>' +
+        '</div>';
+    }
+
+    if (step === 'cash') {
+      body = '<div class="field"><span>' + esc(t('cash')) + ' — ' + esc(t('received')) + '</span>' +
+        '<input class="input input-lg num" id="cashIn" type="number" inputmode="decimal" step="1" value="' + (total || '') + '" placeholder="0"></div>' +
+        '<div class="chiprow" style="margin-top:10px">' +
+        [total, 100, 200, 500, 1000, 2000].filter(function (v, i, a) { return v && a.indexOf(v) === i; }).map(function (v) {
+          return '<button class="chip" data-act="cashQuick" data-v="' + v + '">' + esc('₹' + v) + '</button>';
+        }).join('') +
+        '</div>' +
+        '<div class="card flat" style="margin-top:12px"><div class="row between"><span>' + esc(t('change')) + '</span>' +
+        '<b class="num" id="cashChange">' + esc(money(0)) + '</b></div></div>' +
+        '<div class="btn-row" style="margin-top:14px">' +
+        '<button class="btn" data-act="payBack">' + esc(t('back')) + '</button>' +
+        '<button class="btn btn-primary" data-act="saveBill" data-mode="cash">' + esc(t('save')) + '</button>' +
+        '</div>';
+    }
+
+    if (step === 'upi') {
+      var uri = upiUri(total, 'Bill ' + (S.counters.bill + 1));
+      body = (uri
+        ? '<div class="qrbox">' + qrSvg(uri, 230) + '</div>' +
+          '<p class="upi-id">' + esc(S.settings.shop.upi) + ' · ' + esc(money(total)) + '</p>'
+        : '<div class="card flat"><p class="small">' + esc(t('upiMissing')) + '</p>' +
+          '<button class="btn btn-sm btn-primary" style="margin-top:10px" data-act="goSettings">' + esc(t('setUpi')) + '</button></div>') +
+        '<div class="btn-row" style="margin-top:16px">' +
+        '<button class="btn" data-act="payBack">' + esc(t('back')) + '</button>' +
+        '<button class="btn btn-primary" data-act="saveBill" data-mode="upi">' + esc(t('markPaid')) + '</button>' +
+        '</div>';
+    }
+
+    if (step === 'split') {
+      body = '<div class="field"><span>' + esc(t('cashPart')) + '</span>' +
+        '<input class="input input-lg num" id="splitCash" type="number" inputmode="decimal" value="0" placeholder="0"></div>' +
+        '<div class="field"><span>' + esc(t('upiPart')) + '</span>' +
+        '<input class="input input-lg num" id="splitUpi" type="number" inputmode="decimal" value="' + total + '" placeholder="0"></div>' +
+        '<p class="input-hint" id="splitHint">' + esc(money(total)) + '</p>' +
+        '<div class="btn-row" style="margin-top:14px">' +
+        '<button class="btn" data-act="payBack">' + esc(t('back')) + '</button>' +
+        '<button class="btn btn-primary" data-act="saveBill" data-mode="split">' + esc(t('save')) + '</button>' +
+        '</div>';
+    }
+
+    if (step === 'credit') {
+      var custs = S.customers.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+      var bal = outstanding().byCustomer;
+      body = (custs.length
+        ? '<div class="list" style="max-height:36vh;overflow:auto">' + custs.map(function (c) {
+            return '<button class="lrow" data-act="pickCustomer" data-id="' + esc(c.id) + '">' +
+              '<span class="avatar">' + esc((c.name || '?').slice(0, 1).toUpperCase()) + '</span>' +
+              '<span class="lmain"><b>' + esc(c.name) + '</b><small>' + esc(c.phone || '') + '</small></span>' +
+              '<span class="lend num">' + esc(money(bal[c.id] || 0)) + '</span></button>';
+          }).join('') + '</div>'
+        : '') +
+        '<div class="section-title">' + esc(t('newCustomer')) + '</div>' +
+        '<div class="inline-2">' +
+        '<div class="field" style="margin-top:0"><span>' + esc(t('customerName')) + '</span>' +
+        '<input class="input" id="newCustName" placeholder="' + esc(t('name')) + '"></div>' +
+        '<div class="field" style="margin-top:0"><span>' + esc(t('customerPhone')) + '</span>' +
+        '<input class="input" id="newCustPhone" type="tel" inputmode="numeric" placeholder="98765 43210"></div>' +
+        '</div>' +
+        '<div class="btn-row" style="margin-top:14px">' +
+        '<button class="btn" data-act="payBack">' + esc(t('back')) + '</button>' +
+        '<button class="btn btn-primary" data-act="saveBill" data-mode="credit" data-new="1">' + esc(t('save')) + '</button>' +
+        '</div>';
+    }
+
+    openSheet(
+      '<h3>' + esc(t('payTitle')) + '</h3>' +
+      '<p class="sheet-sub">' + esc(t('billTotal')) + ' · ' + esc(money(total)) + '</p>' +
+      '<div class="hero-amount num" style="color:var(--text);margin:6px 0 4px">' + esc(num(total)) + '</div>' +
+      body,
+      { after: function (sheet) {
+          var cash = sheet.querySelector('#cashIn');
+          if (cash) cash.addEventListener('input', function () { updateCashChange(total); });
+          var sc = sheet.querySelector('#splitCash');
+          var su = sheet.querySelector('#splitUpi');
+          if (sc && su) {
+            sc.addEventListener('input', function () {
+              var c = round2(sc.value || 0);
+              su.value = round2(Math.max(0, total - c));
+            });
+            su.addEventListener('input', function () {
+              var u = round2(su.value || 0);
+              sc.value = round2(Math.max(0, total - u));
+            });
+          }
+        } }
+    );
+    if (step === 'cash') updateCashChange(total);
+  }
+
+  function updateCashChange(total) {
+    var inp = $('#cashIn');
+    var box = $('#cashChange');
+    if (!inp || !box) return;
+    var got = round2(inp.value || 0);
+    box.textContent = money(Math.max(0, round2(got - total)));
+  }
+
+  ACT.payMode = function (btn) { openPaySheet(btn.getAttribute('data-mode')); };
+  ACT.payBack = function () { openPaySheet('choose'); };
+
+  ACT.cashQuick = function (btn) {
+    var inp = $('#cashIn');
+    if (!inp) return;
+    inp.value = btn.getAttribute('data-v');
+    updateCashChange(cartTotals().total);
+  };
+
+  ACT.goSettings = function () { closeSheet(); go('settings'); };
+
+  ACT.pickCustomer = function (btn) {
+    var c = S.customers.filter(function (x) { return x.id === btn.getAttribute('data-id'); })[0];
+    if (!c) return;
+    payDraft.customerId = c.id;
+    payDraft.customerName = c.name;
+    payDraft.customerPhone = c.phone || '';
+    finalizeBill('credit');
+  };
+
+  ACT.saveBill = function (btn) {
+    finalizeBill(btn.getAttribute('data-mode'), btn.getAttribute('data-new') === '1');
+  };
+
+  function finalizeBill(mode, isNewCustomer) {
+    var totals = cartTotals();
+    var total = totals.total;
+    var pay = { mode: mode, cash: 0, upi: 0, credit: 0 };
+    var customerId = payDraft.customerId;
+    var customerName = payDraft.customerName;
+    var customerPhone = payDraft.customerPhone;
+
+    if (mode === 'cash') {
+      var got = round2(($('#cashIn') || {}).value || total);
+      pay.cash = got >= total ? total : got;
+      if (got < total) { pay.mode = 'cash'; }
+    } else if (mode === 'upi') {
+      pay.upi = total;
+    } else if (mode === 'split') {
+      var c = round2(($('#splitCash') || {}).value || 0);
+      var u = round2(($('#splitUpi') || {}).value || Math.max(0, total - c));
+      pay.cash = Math.min(c, total);
+      pay.upi = Math.max(0, round2(total - pay.cash));
+      if (pay.upi === 0) pay.mode = 'cash';
+    } else if (mode === 'credit') {
+      if (isNewCustomer) {
+        var nm = (($('#newCustName') || {}).value || '').trim();
+        var ph = (($('#newCustPhone') || {}).value || '').trim();
+        if (!nm) { toast(t('customerName') + ' — ' + t('required')); return; }
+        var cust = { id: uid('cu'), name: nm, phone: ph, created: Date.now() };
+        S.customers.push(cust);
+        customerId = cust.id;
+        customerName = cust.name;
+        customerPhone = cust.phone;
+      }
+      if (!customerId) { toast(t('selectCustomer')); return; }
+      pay.credit = total;
+    }
+
+    S.counters.bill = n(S.counters.bill) + 1;
+    var bill = {
+      id: uid('bl'),
+      no: S.counters.bill,
+      ts: Date.now(),
+      items: cart.map(function (l) {
+        return { itemId: l.itemId, name: l.name, qty: n(l.qty), unit: l.unit, price: n(l.price), amount: round2(n(l.price) * n(l.qty)) };
+      }),
+      subtotal: totals.sub,
+      roundOff: totals.round,
+      total: total,
+      pay: pay,
+      mode: pay.mode,
+      customerId: customerId || '',
+      customerName: customerName || '',
+      customerPhone: customerPhone || '',
+      table: billCtx.kind === 'dine' ? billCtx.table : '',
+      kind: billCtx.kind,
+      note: ''
+    };
+    S.bills.push(bill);
+
+    if (pay.credit > 0 && customerId) {
+      S.ledger.push({
+        id: uid('lg'), ts: Date.now(), customerId: customerId,
+        type: 'credit', amount: pay.credit, billId: bill.id, note: 'Bill #' + bill.no
+      });
+    }
+
+    save(true);
+    cart = [];
+    billCtx = { table: '', kind: 'dine', note: '' };
+    closeSheet();
+    toast(t('billSaved') + ' · ' + money(total));
+    go('receipt/' + bill.id);
+  }
+
+  /* ======================================================================
+     Screen: receipt + print + share
+     ====================================================================== */
+  function getBill(id) {
+    return S.bills.filter(function (b) { return b.id === id; })[0] || null;
+  }
+
+  function receiptHtml(bill, opts) {
+    opts = opts || {};
+    var shop = S.settings.shop || {};
+    var rows = (bill.items || []).map(function (l) {
+      return '<tr><td>' + esc(l.name) + '<br><span style="color:var(--muted);font-size:11px">' +
+        esc(l.qty + ' ' + (l.unit || '') + ' × ' + money(l.price)) + '</span></td>' +
+        '<td class="r num">' + esc(money(l.amount)) + '</td></tr>';
+    }).join('');
+    var payLine = '';
+    var p = bill.pay || {};
+    if (p.mode === 'split') payLine = t('cash') + ' ' + money(p.cash) + ' + ' + t('upi') + ' ' + money(p.upi);
+    else if (p.mode === 'credit') payLine = t('onCredit') + (bill.customerName ? ' · ' + bill.customerName : '');
+    else payLine = t(p.mode || 'cash');
+    var upiTotal = n(p.upi);
+    var qr = upiTotal > 0 ? qrSvg(upiUri(upiTotal, 'Bill ' + bill.no), 150) : '';
+
+    return '<div class="receipt">' +
+      '<div class="rhead"><b>' + esc(shop.name || 'SV Prime Billing') + '</b>' +
+      '<small>' + esc([shop.address, shop.phone].filter(Boolean).join(' · ')) + '</small>' +
+      (shop.upi ? '<small>' + esc(shop.upi) + '</small>' : '') +
+      '</div>' +
+      '<div class="rmeta"><span>' + esc(t('billNo') + ' #' + bill.no) + '</span>' +
+      '<span>' + esc(timeLabel(bill.ts)) + ' · ' + esc(dayLabel(dayKey(bill.ts))) + '</span></div>' +
+      (bill.table ? '<div class="rmeta"><span>' + esc(t('tableNo') + ' ' + bill.table) + '</span><span>' + esc(t('table')) + '</span></div>' : '') +
+      (bill.kind === 'parcel' ? '<div class="rmeta"><span>' + esc(t('parcel')) + '</span><span></span></div>' : '') +
+      '<table><thead><tr><th>' + esc(t('items')) + '</th><th class="r">' + esc(t('amount')) + '</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table>' +
+      (n(bill.roundOff) ? '<div class="rmeta"><span>' + esc(t('roundOff')) + '</span><span>' + esc(money(bill.roundOff)) + '</span></div>' : '') +
+      '<div class="rtot"><span>' + esc(t('total')) + '</span><b class="num">' + esc(money(bill.total)) + '</b></div>' +
+      '<div class="rmeta" style="border-bottom:0"><span>' + esc(t('payMode')) + '</span><span>' + esc(payLine) + '</span></div>' +
+      (qr ? '<div class="qrbox" style="margin-top:10px">' + qr + '</div><p class="upi-id">' + esc(shop.upi) + '</p>' : '') +
+      '<div class="rfoot">' + esc(t('thanks')) + (opts.footer ? '<br>' + esc(opts.footer) : '') + '</div>' +
+      '</div>';
+  }
+
+  SCREENS.receipt = {
+    render: function (id) {
+      if (id === 'last') {
+        var latest = S.bills.slice().sort(function (a, b) { return b.ts - a.ts; })[0];
+        id = latest ? latest.id : '';
+      }
+      var bill = getBill(id);
+      if (!bill) {
+        return '<div class="empty"><b>' + esc(t('noData')) + '</b>' +
+          '<div style="margin-top:12px"><button class="btn btn-primary btn-sm" data-act="go" data-to="home">' + esc(t('home')) + '</button></div></div>';
+      }
+      var credit = bill.pay && n(bill.pay.credit) > 0;
+      return '<div class="view-inner">' +
+        '<div class="row between" style="margin-bottom:10px">' +
+        '<div><h1 class="page-title">' + esc(t('bill') + ' #' + bill.no) + '</h1>' +
+        '<p class="page-sub">' + esc(dayLabel(dayKey(bill.ts)) + ' · ' + timeLabel(bill.ts)) + '</p></div>' +
+        '<span class="badge ' + (credit ? 'danger' : 'ok') + '">' + esc(credit ? t('onCredit') : t('paid')) + '</span></div>' +
+        receiptHtml(bill) +
+        '<div class="btn-row" style="margin-top:14px">' +
+        '<button class="btn" data-act="printBill" data-id="' + esc(bill.id) + '"><svg class="ic"><use href="#i-print"/></svg>' + esc(t('print')) + '</button>' +
+        '<button class="btn btn-primary" data-act="shareBill" data-id="' + esc(bill.id) + '"><svg class="ic"><use href="#i-whatsapp"/></svg>' + esc(t('share')) + '</button>' +
+        '</div>' +
+        (credit && bill.customerId
+          ? '<button class="btn btn-gold btn-block" style="margin-top:10px" data-act="remind" data-id="' + esc(bill.customerId) + '">' + esc(t('reminder')) + '</button>'
+          : '') +
+        '<button class="btn btn-primary btn-block btn-lg" style="margin-top:10px" data-act="newBill">' + esc(t('newBillShort')) + '</button>' +
+        '</div>';
+    }
+  };
+
+  ACT.openBill = function (btn) { go('receipt/' + btn.getAttribute('data-id')); };
+
+  function printHtml(html) {
+    var area = document.getElementById('printArea');
+    if (!area) {
+      area = document.createElement('div');
+      area.id = 'printArea';
+      document.body.appendChild(area);
+    }
+    area.innerHTML = html;
+    document.body.classList.add('printing');
+    var done = function () {
+      document.body.classList.remove('printing');
+      area.innerHTML = '';
+    };
+    window.addEventListener('afterprint', done, { once: true });
+    setTimeout(function () {
+      window.print();
+      setTimeout(done, 800);
+    }, 60);
+  }
+
+  ACT.printBill = function (btn) {
+    var bill = getBill(btn.getAttribute('data-id'));
+    if (!bill) return;
+    printHtml(receiptHtml(bill));
+  };
+
+  function billText(bill) {
+    var shop = S.settings.shop || {};
+    var lines = [];
+    lines.push('*' + (shop.name || 'SV Prime Billing') + '*');
+    if (shop.phone) lines.push(shop.phone);
+    lines.push(t('billNo') + ' #' + bill.no + ' · ' + dayLabel(dayKey(bill.ts)) + ' ' + timeLabel(bill.ts));
+    lines.push('');
+    (bill.items || []).forEach(function (l, i) {
+      lines.push((i + 1) + '. ' + l.name + ' — ' + l.qty + ' ' + (l.unit || '') + ' × ' + money(l.price) + ' = ' + money(l.amount));
+    });
+    lines.push('');
+    lines.push(t('total') + ': *' + money(bill.total) + '*');
+    var p = bill.pay || {};
+    if (p.mode === 'split') lines.push(t('cash') + ' ' + money(p.cash) + ' + ' + t('upi') + ' ' + money(p.upi));
+    else lines.push(t(p.mode === 'credit' ? 'onCredit' : p.mode || 'cash'));
+    if (shop.upi) lines.push(shop.upi);
+    lines.push(t('thanks'));
+    return lines.join('\n');
+  }
+
+  ACT.shareBill = function (btn) {
+    var bill = getBill(btn.getAttribute('data-id'));
+    if (!bill) return;
+    var text = billText(bill);
+    var phone = (bill.customerPhone || '').replace(/\D/g, '');
+    if (navigator.share) {
+      navigator.share({ text: text }).catch(function () {});
+      return;
+    }
+    var url = 'https://wa.me/' + (phone.length >= 10 ? '91' + phone.slice(-10) : '') + '?text=' + encodeURIComponent(text);
+    window.open(url, '_blank');
+  };
+
+  ACT.kitchenSlip = function () {
+    if (!cart.length) return;
+    var items = cart.map(function (l, i) {
+      return '<tr><td>' + (i + 1) + '. ' + esc(l.name) + '</td><td class="r num">' + esc(l.qty) + ' ' + esc(l.unit || '') + '</td></tr>';
+    }).join('');
+    var slip = '<div class="receipt"><div class="rhead"><b>' + esc(t('kitchen')) + '</b>' +
+      '<small>' + esc((S.settings.shop.name || '') + ' · ' + timeLabel(Date.now())) + '</small></div>' +
+      '<div class="rmeta"><span>' + esc(billCtx.kind === 'parcel' ? t('parcel') : t('table') + ' ' + (billCtx.table || '—')) + '</span><span></span></div>' +
+      '<table><tbody>' + items + '</tbody></table>' +
+      '<div class="rfoot">' + esc(t('orderSlip')) + '</div></div>';
+    openSheet(
+      '<h3>' + esc(t('orderSlip')) + '</h3>' +
+      '<p class="sheet-sub">' + esc(billCtx.kind === 'parcel' ? t('parcel') : t('table') + ' ' + (billCtx.table || '—')) + '</p>' +
+      '<div style="margin-top:12px">' + slip + '</div>' +
+      '<div class="btn-row" style="margin-top:12px">' +
+      '<button class="btn" data-act="closeSheet">' + esc(t('back')) + '</button>' +
+      '<button class="btn btn-primary" data-act="printSlip">' + esc(t('print')) + '</button>' +
+      '</div>'
+    );
+    ACT._slip = slip;
+  };
+
+  ACT.printSlip = function () {
+    if (ACT._slip) printHtml(ACT._slip);
+  };
+
+  /* ------------------------------------------------------------ scanning */
+  ACT.scan = function () {
+    var canScan = ('BarcodeDetector' in window) && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+    if (!canScan) {
+      openSheet(
+        '<h3>' + esc(t('scan')) + '</h3>' +
+        '<p class="sheet-sub">' + esc(t('scanUnsupported')) + '</p>' +
+        '<div class="field"><span>' + esc(t('code')) + '</span>' +
+        '<input class="input input-lg" id="codeIn" inputmode="numeric" placeholder="8901234567890"></div>' +
+        '<button class="btn btn-primary btn-block" style="margin-top:12px" data-act="codeLookup">' + esc(t('add')) + '</button>',
+        { focus: '#codeIn' }
+      );
+      return;
+    }
+    openSheet(
+      '<h3>' + esc(t('scan')) + '</h3>' +
+      '<p class="sheet-sub">' + esc(t('scanHint')) + '</p>' +
+      '<div style="margin-top:12px;border-radius:18px;overflow:hidden;background:#000">' +
+      '<video id="scanVideo" playsinline muted style="width:100%;height:240px;object-fit:cover"></video></div>' +
+      '<button class="btn btn-block" style="margin-top:12px" data-act="stopScan">' + esc(t('cancel')) + '</button>',
+      { after: startScan }
+    );
+  };
+
+  var scanStream = null, scanTimer = null;
+
+  function stopScan() {
+    if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+    if (scanStream) { scanStream.getTracks().forEach(function (tr) { tr.stop(); }); scanStream = null; }
+  }
+
+  function startScan() {
+    var video = document.getElementById('scanVideo');
+    if (!video) return;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (stream) {
+      scanStream = stream;
+      video.srcObject = stream;
+      video.play().catch(function () {});
+      var detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'upc_a', 'qr_code'] });
+      scanTimer = setInterval(function () {
+        detector.detect(video).then(function (codes) {
+          if (!codes || !codes.length) return;
+          var raw = codes[0].rawValue;
+          stopScan();
+          closeSheet();
+          handleCode(raw);
+        }).catch(function () {});
+      }, 350);
+    }).catch(function () {
+      stopScan();
+      toast(t('scanUnsupported'));
+    });
+  }
+
+  ACT.stopScan = function () { stopScan(); closeSheet(); };
+
+  ACT.codeLookup = function () {
+    var code = (($('#codeIn') || {}).value || '').trim();
+    closeSheet();
+    if (code) handleCode(code);
+  };
+
+  function handleCode(code) {
+    var item = S.items.filter(function (x) { return String(x.code || '') === String(code); })[0];
+    if (!item) {
+      toast(t('noItems') + ' · ' + code);
+      return;
+    }
+    if (S.settings.btype === 'veg') { openWeightSheet(item, null); return; }
+    addToCart(item, 1);
+    toast(item.name + ' · ' + t('addedToCart'));
+    render();
+  }
+
+  /* ======================================================================
+     Screen: credit ledger
+     ====================================================================== */
+  function customerBalance(id) {
+    var bal = 0;
+    S.ledger.forEach(function (e) {
+      if (e.customerId !== id) return;
+      bal += e.type === 'credit' ? n(e.amount) : -n(e.amount);
+    });
+    return round2(bal);
+  }
+
+  SCREENS.credit = {
+    render: function () {
+      var out = outstanding();
+      var list = S.customers.slice().sort(function (a, b) {
+        return customerBalance(b.id) - customerBalance(a.id);
+      });
+      return '<div class="view-inner">' +
+        '<div class="row between"><div><h1 class="page-title">' + esc(t('credit')) + '</h1>' +
+        '<p class="page-sub">' + esc(list.length + ' ' + t('customers')) + '</p></div>' +
+        '<button class="btn btn-primary btn-sm" data-act="newCustomer"><svg class="ic"><use href="#i-plus"/></svg>' + esc(t('add')) + '</button></div>' +
+        '<div class="card card-hero" style="margin-top:12px">' +
+        '<span class="hero-label">' + esc(t('owes')) + '</span>' +
+        '<div class="hero-amount num"><span class="cur">₹</span>' + esc(num(round2(out.total))) + '</div>' +
+        '<p class="small" style="margin-top:6px">' + esc(list.filter(function (c) { return customerBalance(c.id) > 0; }).length + ' ' + t('customers')) + '</p>' +
+        '</div>' +
+        (list.length
+          ? '<div class="list">' + list.map(function (c) {
+              var bal = customerBalance(c.id);
+              return '<button class="lrow" data-act="openCustomer" data-id="' + esc(c.id) + '">' +
+                '<span class="avatar">' + esc((c.name || '?').slice(0, 1).toUpperCase()) + '</span>' +
+                '<span class="lmain"><b>' + esc(c.name) + '</b><small>' + esc(c.phone || '') + '</small></span>' +
+                '<span class="lend num" style="color:' + (bal > 0 ? 'var(--danger)' : 'var(--muted)') + '">' + esc(money(bal)) + '</span></button>';
+            }).join('') + '</div>'
+          : '<div class="empty"><b>' + esc(t('noCustomers')) + '</b>' + esc(t('newCustomer')) + '</div>') +
+        '</div>';
+    }
+  };
+
+  ACT.newCustomer = function () {
+    openSheet(
+      '<h3>' + esc(t('newCustomer')) + '</h3>' +
+      '<div class="field"><span>' + esc(t('customerName')) + ' *</span>' +
+      '<input class="input input-lg" id="cuName" placeholder="' + esc(t('name')) + '"></div>' +
+      '<div class="field"><span>' + esc(t('customerPhone')) + '</span>' +
+      '<input class="input" id="cuPhone" type="tel" inputmode="numeric" placeholder="98765 43210"></div>' +
+      '<div class="btn-row" style="margin-top:14px">' +
+      '<button class="btn" data-act="closeSheet">' + esc(t('cancel')) + '</button>' +
+      '<button class="btn btn-primary" data-act="saveCustomer">' + esc(t('save')) + '</button></div>',
+      { focus: '#cuName' }
+    );
+  };
+
+  ACT.saveCustomer = function () {
+    var nm = (($('#cuName') || {}).value || '').trim();
+    if (!nm) { toast(t('customerName') + ' — ' + t('required')); return; }
+    var cust = { id: uid('cu'), name: nm, phone: (($('#cuPhone') || {}).value || '').trim(), created: Date.now() };
+    S.customers.push(cust);
+    save(true);
+    closeSheet();
+    go('customer/' + cust.id);
+  };
+
+  ACT.openCustomer = function (btn) { go('customer/' + btn.getAttribute('data-id')); };
+
+  SCREENS.customer = {
+    render: function (id) {
+      var c = S.customers.filter(function (x) { return x.id === id; })[0];
+      if (!c) return '<div class="empty"><b>' + esc(t('noData')) + '</b></div>';
+      var bal = customerBalance(c.id);
+      var entries = S.ledger.filter(function (e) { return e.customerId === c.id; })
+        .sort(function (a, b) { return b.ts - a.ts; });
+      return '<div class="view-inner">' +
+        '<div class="card card-hero">' +
+        '<span class="hero-label">' + esc(c.name) + '</span>' +
+        '<div class="hero-amount num"><span class="cur">₹</span>' + esc(num(Math.abs(bal))) + '</div>' +
+        '<p class="small" style="margin-top:6px">' + esc(bal > 0 ? t('owes') : t('paid')) + (c.phone ? ' · ' + esc(c.phone) : '') + '</p>' +
+        '</div>' +
+        '<div class="btn-row" style="margin-top:12px">' +
+        '<button class="btn" data-act="remind" data-id="' + esc(c.id) + '"><svg class="ic"><use href="#i-whatsapp"/></svg>' + esc(t('reminder')) + '</button>' +
+        '<button class="btn btn-primary" data-act="recordPayment" data-id="' + esc(c.id) + '">' + esc(t('received')) + '</button>' +
+        '</div>' +
+        (c.phone ? '<a class="btn btn-ghost btn-block" style="margin-top:10px" href="tel:' + esc(c.phone.replace(/\s/g, '')) + '">' + esc(c.phone) + '</a>' : '') +
+        '<div class="section-title">' + esc(t('transactions')) + '</div>' +
+        (entries.length ? '<div class="list">' + entries.map(function (e) {
+          var isCredit = e.type === 'credit';
+          return '<div class="lrow">' +
+            '<span class="avatar" style="color:' + (isCredit ? 'var(--danger)' : 'var(--ok)') + '">' + (isCredit ? '−' : '+') + '</span>' +
+            '<span class="lmain"><b>' + esc(isCredit ? (e.note || t('bill')) : t('received')) + '</b>' +
+            '<small>' + esc(dayLabel(dayKey(e.ts)) + ' · ' + timeLabel(e.ts)) + '</small></span>' +
+            '<span class="lend num">' + esc(money(e.amount)) + '</span></div>';
+        }).join('') + '</div>' : '<div class="empty"><b>' + esc(t('noData')) + '</b></div>') +
+        '</div>';
+    }
+  };
+
+  ACT.recordPayment = function (btn) {
+    var id = btn.getAttribute('data-id');
+    var bal = customerBalance(id);
+    openSheet(
+      '<h3>' + esc(t('received')) + '</h3>' +
+      '<p class="sheet-sub">' + esc(t('balance') + ' · ' + money(bal)) + '</p>' +
+      '<div class="field"><span>' + esc(t('amountRupees')) + '</span>' +
+      '<input class="input input-lg num" id="payAmt" type="number" inputmode="decimal" value="' + (bal > 0 ? bal : '') + '"></div>' +
+      '<div class="btn-row" style="margin-top:14px">' +
+      '<button class="btn" data-act="closeSheet">' + esc(t('cancel')) + '</button>' +
+      '<button class="btn btn-primary" data-act="savePayment" data-id="' + esc(id) + '">' + esc(t('save')) + '</button></div>',
+      { focus: '#payAmt' }
+    );
+  };
+
+  ACT.savePayment = function (btn) {
+    var id = btn.getAttribute('data-id');
+    var amt = round2((($('#payAmt') || {}).value || 0));
+    if (!amt || amt <= 0) { toast(t('amount')); return; }
+    S.ledger.push({ id: uid('lg'), ts: Date.now(), customerId: id, type: 'payment', amount: amt, note: t('received') });
+    save(true);
+    closeSheet();
+    toast(t('saved'));
+    render();
+  };
+
+  ACT.remind = function (btn) {
+    var id = btn.getAttribute('data-id');
+    var c = S.customers.filter(function (x) { return x.id === id; })[0];
+    if (!c) return;
+    var bal = customerBalance(id);
+    var shop = S.settings.shop || {};
+    var msg = lang() === 'te'
+      ? 'నమస్తే ' + c.name + ' గారు, ' + (shop.name || '') + ' నుండి. మీ బాకీ ' + money(bal) + '. వీలైతే చెల్లించండి. ధన్యవాదాలు.' +
+        (shop.upi ? '\nUPI: ' + shop.upi : '')
+      : 'Hello ' + c.name + ', this is ' + (shop.name || 'our shop') + '. Your pending balance is ' + money(bal) + '. Please pay when convenient. Thank you.' +
+        (shop.upi ? '\nUPI: ' + shop.upi : '');
+    var phone = (c.phone || '').replace(/\D/g, '');
+    var url = 'https://wa.me/' + (phone.length >= 10 ? '91' + phone.slice(-10) : '') + '?text=' + encodeURIComponent(msg);
+    window.open(url, '_blank');
+  };
+
+  /* ======================================================================
+     Screen: day end
+     ====================================================================== */
+  var dayendKey = '';
+
+  SCREENS.dayend = {
+    render: function () {
+      var key = dayendKey || dayKey();
+      var d = dayTotals(key);
+      var bills = billsOfDay(key).sort(function (a, b) { return b.ts - a.ts; });
+      var itemMap = {};
+      bills.forEach(function (b) {
+        (b.items || []).forEach(function (l) {
+          var k = l.name;
+          if (!itemMap[k]) itemMap[k] = { name: l.name, qty: 0, amount: 0, unit: l.unit };
+          itemMap[k].qty += n(l.qty);
+          itemMap[k].amount += n(l.amount);
+        });
+      });
+      var top = Object.keys(itemMap).map(function (k) { return itemMap[k]; })
+        .sort(function (a, b) { return b.amount - a.amount; }).slice(0, 5);
+      var sum = d.cash + d.upi + d.credit;
+      var pct = function (v) { return sum > 0 ? Math.round((v / sum) * 100) : 0; };
+
+      return '<div class="view-inner">' +
+        '<div class="row between"><div><h1 class="page-title">' + esc(t('dayEnd')) + '</h1>' +
+        '<p class="page-sub">' + esc(dayLabel(key)) + '</p></div>' +
+        '<div class="row" style="gap:6px">' +
+        '<button class="icon-btn" data-act="dayPrev"><svg class="ic"><use href="#i-back"/></svg></button>' +
+        '<button class="icon-btn" data-act="dayNext"><svg class="ic" style="transform:rotate(180deg)"><use href="#i-back"/></svg></button>' +
+        '</div></div>' +
+
+        '<div class="card card-hero" style="margin-top:12px">' +
+        '<span class="hero-label">' + esc(t('todaySales')) + '</span>' +
+        '<div class="hero-amount num"><span class="cur">₹</span>' + esc(num(round2(d.total))) + '</div>' +
+        '<div class="hero-grid">' +
+        '<div class="hero-cell"><span>' + esc(t('bills')) + '</span><b class="num">' + num(d.count) + '</b></div>' +
+        '<div class="hero-cell"><span>' + esc(t('avgBill')) + '</span><b class="num">' + esc(money(d.count ? d.total / d.count : 0)) + '</b></div>' +
+        '<div class="hero-cell"><span>' + esc(t('itemsCount')) + '</span><b class="num">' + num(Math.round(d.items)) + '</b></div>' +
+        '</div></div>' +
+
+        '<div class="stat-grid">' +
+        '<div class="stat"><span>' + esc(t('cash')) + '</span><b class="num">' + esc(money(d.cash)) + '</b></div>' +
+        '<div class="stat"><span>' + esc(t('upi')) + '</span><b class="num">' + esc(money(d.upi)) + '</b></div>' +
+        '<div class="stat"><span>' + esc(t('onCredit')) + '</span><b class="num">' + esc(money(d.credit)) + '</b></div>' +
+        '<div class="stat"><span>' + esc(t('bills')) + '</span><b class="num">' + num(d.count) + '</b></div>' +
+        '</div>' +
+        '<div class="bar"><i class="bcash" style="width:' + pct(d.cash) + '%"></i><i class="bupi" style="width:' + pct(d.upi) + '%"></i><i class="bcredit" style="width:' + pct(d.credit) + '%"></i></div>' +
+
+        '<div class="section-title">' + esc(t('topItems')) + '</div>' +
+        (top.length ? '<div class="list">' + top.map(function (x) {
+          return '<div class="lrow"><span class="avatar">' + esc((x.name || '?').slice(0, 1).toUpperCase()) + '</span>' +
+            '<span class="lmain"><b>' + esc(x.name) + '</b><small>' + esc(round2(x.qty) + ' ' + (x.unit || '')) + '</small></span>' +
+            '<span class="lend num">' + esc(money(x.amount)) + '</span></div>';
+        }).join('') + '</div>' : '<div class="empty"><b>' + esc(t('noData')) + '</b></div>') +
+
+        '<div class="section-title">' + esc(t('billHistory')) + '</div>' +
+        (bills.length ? '<div class="list">' + bills.map(function (b) {
+          return '<button class="lrow" data-act="openBill" data-id="' + esc(b.id) + '">' +
+            '<span class="avatar">#' + esc(b.no) + '</span>' +
+            '<span class="lmain"><b>' + esc(b.customerName || (t('bill') + ' ' + (b.items || []).length + ' ' + t('itemsCount'))) + '</b>' +
+            '<small>' + esc(timeLabel(b.ts) + ' · ' + t(b.pay && b.pay.mode === 'credit' ? 'onCredit' : (b.pay ? b.pay.mode : 'cash'))) + '</small></span>' +
+            '<span class="lend num">' + esc(money(b.total)) + '</span></button>';
+        }).join('') + '</div>' : '<div class="empty"><b>' + esc(t('noBills')) + '</b></div>') +
+        '</div>';
+    }
+  };
+
+  ACT.dayPrev = function () {
+    var key = dayendKey || dayKey();
+    var p = key.split('-').map(Number);
+    var d = new Date(p[0], p[1] - 1, p[2] - 1);
+    dayendKey = dayKey(d.getTime());
+    render();
+  };
+  ACT.dayNext = function () {
+    var key = dayendKey || dayKey();
+    var p = key.split('-').map(Number);
+    var d = new Date(p[0], p[1] - 1, p[2] + 1);
+    var next = dayKey(d.getTime());
+    dayendKey = next > dayKey() ? dayKey() : next;
+    render();
+  };
+
+  /* ======================================================================
+     Screen: settings
+     ====================================================================== */
+  SCREENS.settings = {
+    render: function () {
+      var sh = S.settings.shop || {};
+      var typeKey = S.settings.btype || 'kirana';
+      var typesHtml = Object.keys(TYPES).map(function (k) {
+        return '<button class="chip" data-act="setType" data-type="' + k + '" aria-pressed="' + (typeKey === k) + '">' +
+          esc(TYPES[k][lang()]) + '</button>';
+      }).join('');
+      return '<div class="view-inner">' +
+        '<h1 class="page-title">' + esc(t('settings')) + '</h1>' +
+        '<p class="page-sub">' + esc(t('yourShop')) + '</p>' +
+
+        '<div class="card" style="margin-top:14px">' +
+        '<div class="field" style="margin-top:0"><span>' + esc(t('shopName')) + '</span>' +
+        '<input class="input" id="sShop" value="' + esc(sh.name || '') + '"></div>' +
+        '<div class="field"><span>' + esc(t('ownerName')) + '</span>' +
+        '<input class="input" id="sOwner" value="' + esc(sh.owner || '') + '"></div>' +
+        '<div class="inline-2">' +
+        '<div class="field"><span>' + esc(t('phone')) + '</span>' +
+        '<input class="input" id="sPhone" type="tel" inputmode="numeric" value="' + esc(sh.phone || '') + '"></div>' +
+        '<div class="field"><span>' + esc(t('upiId')) + '</span>' +
+        '<input class="input" id="sUpi" value="' + esc(sh.upi || '') + '" autocapitalize="off" spellcheck="false"></div>' +
+        '</div>' +
+        '<div class="field"><span>' + esc(t('address')) + '</span>' +
+        '<input class="input" id="sAddr" value="' + esc(sh.address || '') + '"></div>' +
+        '<button class="btn btn-primary btn-block" style="margin-top:12px" data-act="saveShop">' + esc(t('save')) + '</button>' +
+        '<p class="input-hint">' + esc(t('upiHint')) + '</p>' +
+        '</div>' +
+
+        '<div class="section-title">' + esc(t('businessType')) + '</div>' +
+        '<div class="chiprow">' + typesHtml + '</div>' +
+
+        '<div class="section-title">' + esc(t('language')) + ' · ' + esc(t('theme')) + '</div>' +
+        '<div class="inline-2">' +
+        '<div class="seg">' +
+        '<button data-act="setLang" data-lang="en" aria-pressed="' + (lang() === 'en') + '">English</button>' +
+        '<button data-act="setLang" data-lang="te" aria-pressed="' + (lang() === 'te') + '">తెలుగు</button>' +
+        '</div>' +
+        '<div class="seg">' +
+        '<button data-act="setTheme" data-theme="light" aria-pressed="' + (S.settings.theme !== 'dark') + '">' + esc(t('themeLight')) + '</button>' +
+        '<button data-act="setTheme" data-theme="dark" aria-pressed="' + (S.settings.theme === 'dark') + '">' + esc(t('themeDark')) + '</button>' +
+        '</div>' +
+        '</div>' +
+
+        '<div class="section-title">' + esc(t('backup')) + '</div>' +
+        '<div class="sgroup">' +
+        '<button class="srow" data-act="backup"><svg class="ic"><use href="#i-download"/></svg>' +
+        '<span style="flex:1"><b>' + esc(t('backup')) + '</b><small>' + esc(t('backupHint')) + '</small></span></button>' +
+        '<label class="srow" style="cursor:pointer"><svg class="ic"><use href="#i-share"/></svg>' +
+        '<span style="flex:1"><b>' + esc(t('restore')) + '</b><small>' + esc(t('restoreHint')) + '</small></span>' +
+        '<input type="file" id="restoreFile" accept="application/json,.json" style="display:none"></label>' +
+        '<button class="srow" data-act="install"><svg class="ic"><use href="#i-download"/></svg>' +
+        '<span style="flex:1"><b>' + esc(t('install')) + '</b><small>' + esc(t('installHint')) + '</small></span></button>' +
+        '</div>' +
+
+        '<div class="section-title">' + esc(t('about')) + '</div>' +
+        '<div class="sgroup">' +
+        '<div class="srow"><span style="flex:1"><b>SV Prime Billing</b><small>' + esc(t('version') + ' ' + APP_VERSION + ' · ' + t('offlineReady')) + '</small></span></div>' +
+        '<button class="srow" data-act="resetAll" style="color:var(--danger)"><svg class="ic" style="color:var(--danger)"><use href="#i-trash"/></svg>' +
+        '<span style="flex:1"><b>' + esc(t('reset')) + '</b></span></button>' +
+        '</div>' +
+        '</div>';
+    }
+  };
+
+  ACT.saveShop = function () {
+    var upi = (($('#sUpi') || {}).value || '').trim();
+    if (upi && upi.indexOf('@') < 0) { toast(t('upiHint')); return; }
+    S.settings.shop = {
+      name: (($('#sShop') || {}).value || '').trim(),
+      owner: (($('#sOwner') || {}).value || '').trim(),
+      phone: (($('#sPhone') || {}).value || '').trim(),
+      address: (($('#sAddr') || {}).value || '').trim(),
+      upi: upi,
+      gstin: S.settings.shop.gstin || ''
+    };
+    save(true);
+    applyChrome();
+    toast(t('saved'));
+  };
+
+  ACT.setType = function (btn) {
+    S.settings.btype = btn.getAttribute('data-type');
+    save(true);
+    render();
+    toast(TYPES[S.settings.btype][lang()]);
+  };
+
+  ACT.setLang = function (btn) {
+    S.settings.lang = btn.getAttribute('data-lang');
+    save(true);
+    render();
+  };
+
+  ACT.setTheme = function (btn) {
+    S.settings.theme = btn.getAttribute('data-theme');
+    save(true);
+    render();
+  };
+
+  ACT.backup = function () {
+    var payload = JSON.stringify({ app: 'sv-prime-billing', version: APP_VERSION, exported: new Date().toISOString(), data: S }, null, 2);
+    var blob = new Blob([payload], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'sv-billing-backup-' + dayKey() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+      a.remove();
+    }, 1200);
+    toast(t('exportDone'));
+  };
+
+  function restoreFrom(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(String(reader.result));
+        var data = parsed && parsed.data ? parsed.data : parsed;
+        if (!data || !data.settings || !Array.isArray(data.items)) throw new Error('bad file');
+        S = data;
+        S = loadFromObject(S);
+        save(true);
+        applyChrome();
+        toast(t('imported'));
+        render();
+      } catch (e) {
+        toast(t('importedBad'));
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function loadFromObject(d) {
+    var base = blankState();
+    d.settings = Object.assign(base.settings, d.settings || {});
+    d.settings.shop = Object.assign(base.settings.shop, (d.settings && d.settings.shop) || {});
+    d.items = Array.isArray(d.items) ? d.items : [];
+    d.bills = Array.isArray(d.bills) ? d.bills : [];
+    d.customers = Array.isArray(d.customers) ? d.customers : [];
+    d.ledger = Array.isArray(d.ledger) ? d.ledger : [];
+    d.rates = d.rates && typeof d.rates === 'object' ? d.rates : {};
+    d.counters = Object.assign(base.counters, d.counters || {});
+    d.meta = Object.assign(base.meta, d.meta || {});
+    return d;
+  }
+
+  document.addEventListener('change', function (ev) {
+    if (ev.target && ev.target.id === 'restoreFile') {
+      restoreFrom(ev.target.files && ev.target.files[0]);
+    }
+  });
+
+  ACT.resetAll = function () {
+    if (!confirm(t('reset') + '?')) return;
+    localStorage.removeItem(STORE_KEY);
+    S = blankState();
+    setupStep = 1;
+    cart = [];
+    save(true);
+    go('setup', true);
+  };
+
+  /* ======================================================================
+     Demo data (only with ?demo=1 on an empty app, used for checks)
+     ====================================================================== */
+  function seedDemo() {
+    S = blankState();
+    S.settings.btype = 'kirana';
+    S.settings.onboarded = true;
+    S.settings.shop = {
+      name: 'Sri Lakshmi Kirana Store', owner: 'D Srinivas', phone: '9177226638',
+      address: 'Main Road, Kukatpally, Hyderabad', upi: 'srilakshmikirana@okicici', gstin: ''
+    };
+    S.items = starterItems('kirana').concat([
+      { id: uid('it'), name: 'Toor Dal 1kg', price: 165, unit: 'kg', category: 'Pulses', code: '8901001', fav: true, mrp: 180 },
+      { id: uid('it'), name: 'Sunflower Oil 1L', price: 149, unit: 'l', category: 'Oil', code: '8901002', fav: true, mrp: 160 },
+      { id: uid('it'), name: 'Biscuit Pack', price: 20, unit: 'pcs', category: 'Snacks', code: '8901003', fav: false, mrp: 20 }
+    ]);
+    S.customers = [
+      { id: 'cu-demo-1', name: 'Ramesh', phone: '9848012345', created: Date.now() },
+      { id: 'cu-demo-2', name: 'Lakshmi', phone: '9866123456', created: Date.now() }
+    ];
+    var today = new Date();
+    var mk = function (hour, minute, lines, mode, cust) {
+      var ts = new Date(today.getFullYear(), today.getMonth(), today.getDate(), hour, minute).getTime();
+      var total = 0;
+      var items = lines.map(function (l) {
+        var it = S.items.filter(function (x) { return x.name === l[0]; })[0] || S.items[0];
+        var amount = round2(it.price * l[1]);
+        total += amount;
+        return { itemId: it.id, name: it.name, qty: l[1], unit: it.unit, price: it.price, amount: amount };
+      });
+      total = Math.round(total);
+      S.counters.bill += 1;
+      var pay = { mode: mode, cash: 0, upi: 0, credit: 0 };
+      if (mode === 'cash') pay.cash = total;
+      else if (mode === 'upi') pay.upi = total;
+      else if (mode === 'split') { pay.cash = Math.floor(total / 2); pay.upi = total - pay.cash; }
+      else pay.credit = total;
+      var bill = {
+        id: uid('bl'), no: S.counters.bill, ts: ts, items: items, subtotal: total, roundOff: 0,
+        total: total, pay: pay, mode: mode,
+        customerId: cust ? cust.id : '', customerName: cust ? cust.name : '', customerPhone: cust ? cust.phone : '',
+        table: '', kind: 'dine', note: ''
+      };
+      S.bills.push(bill);
+      if (mode === 'credit' && cust) {
+        S.ledger.push({ id: uid('lg'), ts: ts, customerId: cust.id, type: 'credit', amount: total, billId: bill.id, note: 'Bill #' + bill.no });
+      }
+    };
+    mk(9, 15, [['Rice', 2], ['Sugar', 1]], 'cash');
+    mk(10, 40, [['Milk', 3], ['Bread', 1]], 'upi');
+    mk(12, 5, [['Rice', 5], ['Toor Dal 1kg', 1], ['Sunflower Oil 1L', 2]], 'split');
+    mk(17, 20, [['Biscuit Pack', 4], ['Tea powder', 1]], 'cash');
+    mk(19, 5, [['Rice', 3], ['Sugar', 2]], 'credit', S.customers[0]);
+    S.ledger.push({ id: uid('lg'), ts: Date.now() - 86400000, customerId: 'cu-demo-2', type: 'credit', amount: 320, note: 'Bill #3' });
+    save(true);
+  }
+
+  /* ======================================================================
+     Boot
+     ====================================================================== */
+  function boot() {
+    S = load();
+    var lb = $('#langBtn'); if (lb) lb.addEventListener('click', function () { ACT.toggleLang(); });
+    var tb = $('#themeBtn'); if (tb) tb.addEventListener('click', function () { ACT.toggleTheme(); });
+    var bb = $('#backBtn'); if (bb) bb.addEventListener('click', function () { ACT.back(); });
+    var params = new URLSearchParams(location.search);
+    if (params.get('demo') === '1' && !S.settings.onboarded) seedDemo();
+    applyChrome();
+    render();
+
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function (e) { console.warn('sw', e); });
+      });
+    }
+  }
+
+  boot();
+})();
