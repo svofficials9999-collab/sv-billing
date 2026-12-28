@@ -51,7 +51,7 @@
       weight: 'Weight', kg: 'kg', gram: 'g', topItems: 'Top items', noData: 'Nothing here yet',
       backup: 'Backup to file', restore: 'Restore from file', install: 'Download app',
       language: 'Language', theme: 'Theme', businessType: 'Business type', newItem: 'New item',
-      billSaved: 'Bill saved', addedToCart: 'Added', cartEmpty: 'Cart is empty',
+      billSaved: 'Bill saved', addedToCart: 'Added', cartEmpty: 'Cart is empty', cartHint: 'Tap an item to add',
       chooseType: 'What kind of shop is this?', yourShop: 'Your shop', shopSetup: 'Shop details',
       start: 'Start billing', quickAdd: 'Quick add', favourites: 'Favourites', allItems: 'All items',
       change: 'Change', done: 'Done', name: 'Name', rate: 'Rate', unit: 'Unit',
@@ -96,7 +96,7 @@
       weight: 'బరువు', kg: 'కిలో', gram: 'గ్రా', topItems: 'ఎక్కువ అమ్ముడైనవి', noData: 'ఇంకా ఏమీ లేదు',
       backup: 'ఫైల్‌గా బ్యాకప్', restore: 'ఫైల్ నుండి రీస్టోర్', install: 'యాప్ డౌన్‌లోడ్',
       language: 'భాష', theme: 'థీమ్', businessType: 'వ్యాపార రకం', newItem: 'కొత్త వస్తువు',
-      billSaved: 'బిల్లు సేవ్ అయింది', addedToCart: 'జోడించారు', cartEmpty: 'బిల్లులో ఏమీ లేదు',
+      billSaved: 'బిల్లు సేవ్ అయింది', addedToCart: 'జోడించారు', cartEmpty: 'బిల్లులో ఏమీ లేదు', cartHint: 'వస్తువు మీద నొక్కి జోడించండి',
       chooseType: 'మీ దుకాణం ఏ రకం?', yourShop: 'మీ దుకాణం', shopSetup: 'దుకాణం వివరాలు',
       start: 'బిల్లింగ్ మొదలుపెట్టు', quickAdd: 'త్వరగా జోడించు', favourites: 'ముఖ్యమైనవి', allItems: 'అన్ని వస్తువులు',
       change: 'మార్చు', done: 'పూర్తయింది', name: 'పేరు', rate: 'రేటు', unit: 'యూనిట్',
@@ -165,7 +165,7 @@
     var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
     try {
       return d.toLocaleDateString(lang() === 'te' ? 'te-IN' : 'en-IN',
-        { weekday: 'short', day: 'numeric', month: 'short' });
+        { weekday: 'short', day: 'numeric', month: 'long' });
     } catch (e) { return key; }
   }
   function timeLabel(ts) {
@@ -635,7 +635,7 @@
             var badge = mode === 'credit' ? 'danger' : mode === 'split' ? 'gold' : mode === 'upi' ? 'gold' : 'ok';
             return '<button class="lrow" data-act="openBill" data-id="' + esc(b.id) + '">' +
               '<span class="avatar">' + esc((b.customerName || t('bill')).slice(0, 1).toUpperCase()) + '</span>' +
-              '<span class="lmain"><b>' + esc(b.customerName || (t('bill') + ' #' + b.no)) + '</b>' +
+              '<span class="lmain"><b>' + esc(b.customerName || ((b.items || []).length + ' ' + t('itemsCount'))) + '</b>' +
               '<small>' + esc(timeLabel(b.ts)) + ' · ' + esc((b.items || []).length + ' ' + t('itemsCount')) + ' · ' + esc(t(mode === 'credit' ? 'onCredit' : mode)) + '</small></span>' +
               '<span class="lend">' + esc(money(b.total)) + '<small>' + esc('#' + b.no) + '</small></span>' +
               '</button>';
@@ -981,7 +981,7 @@
               '<button class="cdel" data-act="lineDel" data-idx="' + idx + '" aria-label="' + esc(t('delete')) + '"><svg class="ic"><use href="#i-trash"/></svg></button>' +
               '</div></div>';
           }).join('') + '</div>'
-        : '<div class="empty"><b>' + esc(t('cartEmpty')) + '</b>' + esc(t('search')) + '</div>';
+        : '<div class="empty"><b>' + esc(t('cartEmpty')) + '</b>' + esc(t('cartHint')) + '</div>';
 
       var bar = '<div class="totalbar">' +
         '<div class="tl"><span>' + esc(t('total')) + '</span>' +
@@ -1841,11 +1841,10 @@
         '<div class="hero-cell"><span>' + esc(t('itemsCount')) + '</span><b class="num">' + num(Math.round(d.items)) + '</b></div>' +
         '</div></div>' +
 
-        '<div class="stat-grid">' +
+        '<div class="stat-grid three">' +
         '<div class="stat"><span>' + esc(t('cash')) + '</span><b class="num">' + esc(money(d.cash)) + '</b></div>' +
         '<div class="stat"><span>' + esc(t('upi')) + '</span><b class="num">' + esc(money(d.upi)) + '</b></div>' +
         '<div class="stat"><span>' + esc(t('onCredit')) + '</span><b class="num">' + esc(money(d.credit)) + '</b></div>' +
-        '<div class="stat"><span>' + esc(t('bills')) + '</span><b class="num">' + num(d.count) + '</b></div>' +
         '</div>' +
         '<div class="bar"><i class="bcash" style="width:' + pct(d.cash) + '%"></i><i class="bupi" style="width:' + pct(d.upi) + '%"></i><i class="bcredit" style="width:' + pct(d.credit) + '%"></i></div>' +
 
@@ -1860,7 +1859,7 @@
         (bills.length ? '<div class="list">' + bills.map(function (b) {
           return '<button class="lrow" data-act="openBill" data-id="' + esc(b.id) + '">' +
             '<span class="avatar">#' + esc(b.no) + '</span>' +
-            '<span class="lmain"><b>' + esc(b.customerName || (t('bill') + ' ' + (b.items || []).length + ' ' + t('itemsCount'))) + '</b>' +
+            '<span class="lmain"><b>' + esc(b.customerName || ((b.items || []).length + ' ' + t('itemsCount'))) + '</b>' +
             '<small>' + esc(timeLabel(b.ts) + ' · ' + t(b.pay && b.pay.mode === 'credit' ? 'onCredit' : (b.pay ? b.pay.mode : 'cash'))) + '</small></span>' +
             '<span class="lend num">' + esc(money(b.total)) + '</span></button>';
         }).join('') + '</div>' : '<div class="empty"><b>' + esc(t('noBills')) + '</b></div>') +

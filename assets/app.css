@@ -590,8 +590,8 @@ html[data-theme='dark'] .paybtn .ic { color: var(--brand-2); }
 /* ---------- toast ---------- */
 .toast {
   position: fixed;
-  left: 50%; bottom: calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom));
-  transform: translateX(-50%) translateY(8px);
+  left: 50%; top: calc(env(safe-area-inset-top) + 64px); bottom: auto;
+  transform: translateX(-50%) translateY(-8px);
   z-index: 90;
   max-width: min(92vw, 460px);
   padding: 11px 16px;
@@ -810,3 +810,12 @@ html[data-theme='dark'] .hero-amount { color: #FBF7EE; }
 .has-totalbar .cart { padding-bottom: 4px; }
 
 /* build 2 */
+
+/* build 3: no dead space under the total bar */
+.has-totalbar { padding-bottom: 0; }
+
+/* three even stat tiles (day end) */
+.stat-grid.three { grid-template-columns: repeat(3, 1fr); }
+.stat-grid.three .stat { padding: 12px 11px; }
+.stat-grid.three .stat b { font-size: 18px; }
+@media (max-width: 359px) { .stat-grid.three { grid-template-columns: 1fr; } }
