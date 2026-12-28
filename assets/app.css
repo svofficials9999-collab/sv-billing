@@ -839,3 +839,40 @@ html[data-theme='dark'] .storebar { color: var(--gold); }
 /* inline field errors on setup */
 .input-error { border-color: var(--danger) !important; box-shadow: 0 0 0 3px var(--danger-soft) !important; }
 .field-err { color: var(--danger); font-size: 12.5px; font-weight: 650; margin-top: 6px; line-height: 1.35; }
+
+/* receipt line extras */
+.receipt .rextra { color: var(--muted); font-size: 10.5px; }
+.receipt .rsub { color: var(--muted); font-size: 11px; }
+
+/* 58 mm thermal receipt: fits a cheap thermal printer, still fine on A5/A4 */
+@media print {
+  @page { margin: 3mm; }
+  .receipt, #printArea .receipt { width: 54mm; max-width: 54mm; margin: 0; padding: 0; font-size: 8.6pt; line-height: 1.35; }
+  .receipt .rhead b { font-size: 11.5pt; }
+  .receipt .rhead small { font-size: 7.4pt; }
+  .receipt .rmeta, .receipt .rfoot { font-size: 7.4pt; }
+  .receipt table th { font-size: 7pt; }
+  .receipt table td { font-size: 8.2pt; padding: 2pt 0; }
+  .receipt .rextra, .receipt .rsub { font-size: 7pt; }
+  .receipt .rtot b { font-size: 14pt; }
+  .receipt .qrbox { padding: 0; border: 0; box-shadow: none; width: 34mm; margin: 2mm auto 0; }
+  .receipt .qrbox svg, .receipt .qrbox canvas, .receipt .qrbox img { width: 34mm !important; max-width: 34mm !important; height: auto; }
+  .receipt .upi-id { font-size: 7.2pt; margin-top: 1mm; }
+  .receipt { color: #000; }
+}
+
+/* print: receipt only, no screen header or action buttons */
+@media print {
+  #view > .view-inner > .row.between,
+  #view .btn,
+  #view .btn-row,
+  #view .section-title,
+  #view .empty,
+  #view .card-hero { display: none !important; }
+  #view { padding: 0 !important; }
+  .view-inner { padding: 0 !important; }
+}
+
+/* setup: group chips wrap so every group is visible without scrolling */
+.view .chiprow { flex-wrap: wrap; overflow-x: visible; }
+.view .chiprow .chip { flex: 0 0 auto; }

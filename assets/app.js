@@ -9,32 +9,131 @@
   var APP_VERSION = '1.0.0';
 
   /* ---------------------------------------------------------------- types */
+  var GROUPS = [
+    { key: 'daily', en: 'Daily needs', te: 'రోజువారీ సరుకులు' },
+    { key: 'food', en: 'Food', te: 'ఫుడ్' },
+    { key: 'health', en: 'Health', te: 'ఆరోగ్యం' },
+    { key: 'trade', en: 'Build & hardware', te: 'నిర్మాణం, హార్డ్‌వేర్' },
+    { key: 'retail', en: 'Retail & fashion', te: 'రిటైల్, ఫ్యాషన్' }
+  ];
+
   var TYPES = {
     kirana: {
-      key: 'kirana', icon: 'i-store', te: 'కిరాణా', en: 'Kirana',
+      key: 'kirana', group: 'daily', icon: 'i-store', te: 'కిరాణా', en: 'Kirana',
       blurbEn: 'Grocery, general store', blurbTe: 'సరుకులు, జనరల్ స్టోర్',
-      unit: 'pcs', fields: ['price', 'mrp', 'unit', 'code'],
-      quick: ['Rice', 'Sugar', 'Oil', 'Milk', 'Atta', 'Dal', 'Tea powder', 'Soap']
+      unit: 'pcs', fields: ['price', 'mrp', 'unit', 'code'], rateBoard: false,
+      quick: ['Rice', 'Sugar', 'Oil', 'Milk', 'Atta', 'Dal', 'Tea powder', 'Soap'],
+      prices: [52, 45, 145, 28, 48, 120, 210, 40]
     },
-    restaurant: {
-      key: 'restaurant', icon: 'i-food', te: 'రెస్టారెంట్', en: 'Restaurant',
-      blurbEn: 'Dine-in, parcel, kitchen slip', blurbTe: 'డైన్-ఇన్, పార్శిల్, కిచెన్ స్లిప్',
-      unit: 'plate', fields: ['price', 'category'],
-      quick: ['Idli', 'Dosa', 'Veg Biryani', 'Chicken Biryani', 'Meals', 'Tea', 'Coffee', 'Curry']
+    dairy: {
+      key: 'dairy', group: 'daily', icon: 'i-drop', te: 'పాల షాప్', en: 'Dairy / milk',
+      blurbEn: 'Milk, curd, paneer', blurbTe: 'పాలు, పెరుగు, పనీర్',
+      unit: 'l', fields: ['price', 'unit'], rateBoard: false,
+      quick: ['Milk 500 ml', 'Curd 500 g', 'Paneer 200 g', 'Butter 100 g', 'Ghee 500 ml', 'Lassi', 'Buttermilk', 'Khoa 100 g'],
+      prices: [30, 35, 90, 60, 320, 25, 15, 45]
     },
-    pan: {
-      key: 'pan', icon: 'i-packet', te: 'పాన్ షాప్', en: 'Pan shop',
-      blurbEn: 'Fast counter billing', blurbTe: 'వేగవంతమైన కౌంటర్ బిల్లింగ్',
-      unit: 'pcs', fields: ['price'],
-      quick: ['Cigarette', 'Gutka', 'Pan', 'Cool drink', 'Water', 'Chips', 'Chocolate', 'Match box']
+    fruit: {
+      key: 'fruit', group: 'daily', icon: 'i-apple', te: 'పండ్ల షాప్', en: 'Fruit shop',
+      blurbEn: 'Fruit by weight, daily rates', blurbTe: 'బరువు ప్రకారం పండ్లు, రోజు రేట్లు',
+      unit: 'kg', fields: ['price', 'unit'], rateBoard: true,
+      quick: ['Apple', 'Banana', 'Grapes', 'Orange', 'Mango', 'Pomegranate', 'Papaya', 'Watermelon'],
+      prices: [180, 60, 90, 80, 150, 140, 45, 25]
     },
     veg: {
-      key: 'veg', icon: 'i-leaf', te: 'కూరగాయల మార్కెట్', en: 'Vegetable market',
+      key: 'veg', group: 'daily', icon: 'i-leaf', te: 'కూరగాయల మార్కెట్', en: 'Vegetable market',
       blurbEn: 'Daily rates, weight billing', blurbTe: 'రోజు రేట్లు, బరువు బిల్లింగ్',
-      unit: 'kg', fields: ['price', 'unit'],
-      quick: ['Tomato', 'Onion', 'Potato', 'Brinjal', 'Beans', 'Carrot', 'Chilli', 'Coriander']
+      unit: 'kg', fields: ['price', 'unit'], rateBoard: true,
+      quick: ['Tomato', 'Onion', 'Potato', 'Brinjal', 'Beans', 'Carrot', 'Chilli', 'Coriander'],
+      prices: [40, 35, 30, 40, 60, 50, 60, 10]
+    },
+    bakery: {
+      key: 'bakery', group: 'daily', icon: 'i-bread', te: 'బేకరీ', en: 'Bakery',
+      blurbEn: 'Bread, buns, cakes', blurbTe: 'బ్రెడ్, బన్స్, కేకులు',
+      unit: 'pcs', fields: ['price'], rateBoard: false,
+      quick: ['Bread loaf', 'Bun', 'Puffs', 'Cake slice', 'Rusk', 'Cookies', 'Cream roll', 'Pizza base'],
+      prices: [45, 12, 20, 40, 60, 40, 25, 35]
+    },
+    sweets: {
+      key: 'sweets', group: 'daily', icon: 'i-sweet', te: 'మిఠాయి షాప్', en: 'Sweets',
+      blurbEn: 'Sweets by weight', blurbTe: 'బరువు ప్రకారం మిఠాయిలు',
+      unit: 'kg', fields: ['price', 'unit'], rateBoard: false,
+      quick: ['Laddu', 'Jalebi', 'Mysore pak', 'Kaju katli', 'Barfi', 'Gulab jamun', 'Halwa', 'Dry fruit laddu'],
+      prices: [420, 380, 460, 900, 480, 400, 360, 700]
+    },
+    tea: {
+      key: 'tea', group: 'daily', icon: 'i-cup', te: 'టీ · కాఫీ · జ్యూస్', en: 'Tea, coffee, juice',
+      blurbEn: 'Cups and glasses', blurbTe: 'కప్పులు, గ్లాసులు',
+      unit: 'glass', fields: ['price'], rateBoard: false,
+      quick: ['Tea', 'Coffee', 'Filter coffee', 'Badam milk', 'Lime juice', 'Orange juice', 'Water bottle', 'Boost'],
+      prices: [15, 25, 30, 40, 30, 50, 20, 40]
+    },
+    pan: {
+      key: 'pan', group: 'daily', icon: 'i-packet', te: 'పాన్ షాప్', en: 'Pan shop',
+      blurbEn: 'Fast counter billing', blurbTe: 'వేగవంతమైన కౌంటర్ బిల్లింగ్',
+      unit: 'pcs', fields: ['price'], rateBoard: false,
+      quick: ['Cigarette', 'Gutka', 'Pan', 'Cool drink', 'Water', 'Chips', 'Chocolate', 'Match box'],
+      prices: [20, 10, 15, 20, 10, 20, 20, 2]
+    },
+    restaurant: {
+      key: 'restaurant', group: 'food', icon: 'i-food', te: 'రెస్టారెంట్ / హోటల్', en: 'Restaurant / hotel',
+      blurbEn: 'Dine-in, parcel, kitchen slip', blurbTe: 'డైన్-ఇన్, పార్శిల్, కిచెన్ స్లిప్',
+      unit: 'plate', fields: ['price', 'category'], rateBoard: false,
+      quick: ['Idli', 'Dosa', 'Veg Biryani', 'Chicken Biryani', 'Meals', 'Tea', 'Coffee', 'Curry'],
+      prices: [30, 45, 160, 220, 120, 15, 25, 90]
+    },
+    medical: {
+      key: 'medical', group: 'health', icon: 'i-medicine', te: 'మెడికల్ షాప్', en: 'Medical / pharmacy',
+      blurbEn: 'Medicines with batch and expiry', blurbTe: 'బ్యాచ్, ఎక్స్‌పైరీతో మందులు',
+      unit: 'strip', fields: ['price', 'batch', 'expiry'], rateBoard: false,
+      quick: ['Paracetamol 500', 'Dolo 650', 'Cetirizine', 'ORS sachet', 'Betadine', 'Band-aid', 'Vicks VapoRub', 'Digital thermometer'],
+      prices: [25, 30, 20, 22, 45, 15, 95, 180]
+    },
+    hardware: {
+      key: 'hardware', group: 'trade', icon: 'i-tools', te: 'హార్డ్‌వేర్ షాప్', en: 'Hardware',
+      blurbEn: 'Pipes, fittings, tools', blurbTe: 'పైపులు, ఫిట్టింగులు, టూల్స్',
+      unit: 'pcs', fields: ['price', 'unit'], rateBoard: false,
+      quick: ['PVC pipe 1 in', 'Tap', 'Switch', 'Wire 1.5 mm', 'Nails 100 g', 'Hinge pair', 'Door lock', 'Paint brush'],
+      prices: [120, 150, 60, 22, 40, 45, 320, 70]
+    },
+    electrical: {
+      key: 'electrical', group: 'trade', icon: 'i-bulb', te: 'ఎలక్ట్రికల్ షాప్', en: 'Electrical',
+      blurbEn: 'Bulbs, wire, boards', blurbTe: 'బల్బులు, వైరు, బోర్డులు',
+      unit: 'pcs', fields: ['price', 'unit'], rateBoard: false,
+      quick: ['Bulb 9 W', 'Tube light', 'Fan regulator', 'Switch board', 'Wire 1.5 mm', 'MCB', 'Socket', 'Extension board'],
+      prices: [90, 220, 180, 120, 24, 320, 60, 350]
+    },
+    tiles: {
+      key: 'tiles', group: 'trade', icon: 'i-tiles', te: 'టైల్స్ · శానిటరీ', en: 'Tiles / sanitary',
+      blurbEn: 'Billing by square feet', blurbTe: 'చదరపు అడుగుల లెక్క',
+      unit: 'sqft', fields: ['price', 'size'], rateBoard: false,
+      quick: ['Floor tile 600x600', 'Wall tile', 'Vitrified tile', 'Grout 1 kg', 'Adhesive 20 kg', 'Wash basin', 'Tap', 'Sanitary ware'],
+      prices: [65, 45, 85, 120, 380, 1800, 450, 2500]
+    },
+    stationery: {
+      key: 'stationery', group: 'retail', icon: 'i-pen', te: 'స్టేషనరీ షాప్', en: 'Stationery',
+      blurbEn: 'Books, pens, paper', blurbTe: 'పుస్తకాలు, పెన్నులు, కాగితం',
+      unit: 'pcs', fields: ['price'], rateBoard: false,
+      quick: ['Notebook 200 p', 'Pen', 'Pencil', 'Eraser', 'Sharpener', 'Geometry box', 'A4 paper ream', 'Glue stick'],
+      prices: [60, 10, 5, 5, 5, 90, 320, 30]
+    },
+    cloth: {
+      key: 'cloth', group: 'retail', icon: 'i-shirt', te: 'బట్టల షాప్', en: 'Cloth / fashion',
+      blurbEn: 'Size and colour on the bill', blurbTe: 'బిల్లు మీద సైజు, రంగు',
+      unit: 'pcs', fields: ['price', 'size', 'color', 'unit'], rateBoard: false,
+      quick: ['Cotton shirt', 'Saree', 'Chudidar material', 'Blouse piece', 'Leggings', 'Towel', 'Bed sheet', 'Dhoti'],
+      prices: [650, 1200, 280, 180, 250, 220, 550, 400]
+    },
+    footwear: {
+      key: 'footwear', group: 'retail', icon: 'i-shoe', te: 'చెప్పుల షాప్', en: 'Footwear',
+      blurbEn: 'Sizes, pairs, colours', blurbTe: 'సైజులు, జతలు, రంగులు',
+      unit: 'pair', fields: ['price', 'size', 'color'], rateBoard: false,
+      quick: ['Chappal', 'Sports shoes', 'Sandal', 'School shoes', 'Socks', 'Belt', 'Slippers', 'Shoe polish'],
+      prices: [250, 900, 450, 650, 80, 300, 180, 90]
     }
   };
+
+  function typeMetaFor(key) { return TYPES[key] || TYPES.kirana; }
+  var DECIMAL_UNITS = { kg: 1, g: 1, l: 1, ml: 1, metre: 1, m: 1, ft: 1, sqft: 1 };
 
   /* ------------------------------------------------------------ i18n ---- */
   var STR = {
@@ -79,9 +178,10 @@
       billHistory: 'Recent bills', viewAll: 'View all', rateFor: 'Rate', perKg: 'per kg',
       grossTotal: 'Subtotal', discount: 'Discount', roundOff: 'Round off', payMode: 'Payment mode',
       tableNo: 'Table', parcels: 'Parcel orders', dashboard: 'Dashboard', welcome: 'Welcome',
-      yourData: 'Your data stays on this phone', backupHint: 'Save a JSON file you can restore anywhere',
+      yourData: 'Your data stays on this phone', backupHint: 'Save a JSON file you can restore anywhere', lastBackup: 'Last backup',
       restoreHint: 'Choose a backup file', upiHint: 'Example: shopname@okicici or 9876543210@ybl',
-      scanUnsupported: 'Camera scan needs Chrome on Android. Type the code instead.'
+      scanUnsupported: 'Camera scan needs Chrome on Android. Type the code instead.',
+      batch: 'Batch', expiry: 'Expiry', size: 'Size', colour: 'Colour', qtyEdit: 'Qty'
     },
     te: {
       home: 'హోమ్', newBill: 'బిల్లు', items: 'వస్తువులు', itemsShort: 'సరుకు', credit: 'అప్పులు', dayEnd: 'రోజు ముగింపు', dayEndShort: 'రోజు',
@@ -124,9 +224,10 @@
       billHistory: 'ఇటీవలి బిల్లులు', viewAll: 'అన్నీ చూడు', rateFor: 'రేటు', perKg: 'కిలోకు',
       grossTotal: 'సబ్ టోటల్', discount: 'తగ్గింపు', roundOff: 'రౌండ్ ఆఫ్', payMode: 'చెల్లింపు విధానం',
       tableNo: 'టేబుల్', parcels: 'పార్శిల్ ఆర్డర్లు', dashboard: 'డాష్‌బోర్డ్', welcome: 'స్వాగతం',
-      yourData: 'మీ డేటా ఈ ఫోన్‌లోనే ఉంటుంది', backupHint: 'ఎక్కడైనా రీస్టోర్ చేయగల JSON ఫైల్ సేవ్ చేయండి',
+      yourData: 'మీ డేటా ఈ ఫోన్‌లోనే ఉంటుంది', backupHint: 'ఎక్కడైనా రీస్టోర్ చేయగల JSON ఫైల్ సేవ్ చేయండి', lastBackup: 'చివరి బ్యాకప్',
       restoreHint: 'బ్యాకప్ ఫైల్ ఎంచుకోండి', upiHint: 'ఉదా: shopname@okicici లేదా 9876543210@ybl',
-      scanUnsupported: 'కెమెరా స్కాన్ Android Chrome లో పనిచేస్తుంది. కోడ్ టైప్ చేయండి.'
+      scanUnsupported: 'కెమెరా స్కాన్ Android Chrome లో పనిచేస్తుంది. కోడ్ టైప్ చేయండి.',
+      batch: 'బ్యాచ్', expiry: 'ఎక్స్‌పైరీ', size: 'సైజు', colour: 'రంగు', qtyEdit: 'పరిమాణం'
     }
   };
 
@@ -484,17 +585,13 @@
      Screen: setup (business type, shop details, starter items)
      ====================================================================== */
   var setupStep = 1;
+  var setupGroup = 'daily';
   var setupErr = '';
   var setupErrField = '';
 
   function starterItems(typeKey) {
-    var meta = TYPES[typeKey] || TYPES.kirana;
-    var prices = {
-      kirana: [52, 45, 145, 28, 48, 120, 210, 40],
-      restaurant: [30, 45, 160, 220, 120, 15, 25, 90],
-      pan: [20, 10, 15, 20, 10, 20, 20, 2],
-      veg: [40, 35, 30, 40, 60, 50, 60, 10]
-    }[typeKey] || [];
+    var meta = typeMetaFor(typeKey);
+    var prices = meta.prices || [];
     return meta.quick.map(function (name, i) {
       return {
         id: uid('it'), name: name, nameTe: '', price: prices[i] || 0,
@@ -516,7 +613,13 @@
         '</div>';
 
       if (step === 1) {
-        var cards = Object.keys(TYPES).map(function (k) {
+        var activeType = TYPES[S.settings.btype] ? S.settings.btype : 'kirana';
+        if (!TYPES[S.settings.btype]) setupGroup = TYPES[activeType].group;
+        var groups = GROUPS.map(function (g) {
+          return '<button class="chip" data-act="setupGroup" data-group="' + g.key + '" aria-pressed="' + (setupGroup === g.key) + '">' +
+            esc(g[lang()] || g.en) + '</button>';
+        }).join('');
+        var cards = Object.keys(TYPES).filter(function (k) { return TYPES[k].group === setupGroup; }).map(function (k) {
           var x = TYPES[k];
           return '<button class="btype" data-act="setupType" data-type="' + k + '" aria-pressed="' +
             (S.settings.btype === k ? 'true' : 'false') + '">' +
@@ -526,6 +629,7 @@
             '</button>';
         }).join('');
         return '<div class="view-inner">' + bar + head +
+          '<div class="chiprow" style="margin-bottom:10px">' + groups + '</div>' +
           '<div class="btype-grid">' + cards + '</div>' +
           '<div class="field"><span>' + esc(t('language')) + '</span>' +
           '<div class="seg">' +
@@ -605,6 +709,25 @@
     ev.preventDefault();
     if (setupStep === 3) ACT.setupFinish(); else ACT.setupNext();
   });
+
+  ACT.setupGroup = function (btn) {
+    setupGroup = btn.getAttribute('data-group');
+    var chips = document.querySelectorAll('[data-act="setupGroup"]');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].setAttribute('aria-pressed', chips[i] === btn ? 'true' : 'false');
+    }
+    var grid = document.querySelector('.btype-grid');
+    if (!grid) return;
+    var html = Object.keys(TYPES).filter(function (k) { return TYPES[k].group === setupGroup; }).map(function (k) {
+      var x = TYPES[k];
+      return '<button class="btype" data-act="setupType" data-type="' + k + '" aria-pressed="' +
+        (S.settings.btype === k ? 'true' : 'false') + '">' +
+        '<span class="bt-ic"><svg class="ic"><use href="#' + x.icon + '"/></svg></span>' +
+        '<b>' + esc(x[lang()]) + '</b>' +
+        '<small>' + esc(lang() === 'te' ? x.blurbTe : x.blurbEn) + '</small></button>';
+    }).join('');
+    grid.innerHTML = html;
+  };
 
   ACT.setupType = function (btn) {
     S.settings.btype = btn.getAttribute('data-type');
@@ -742,7 +865,7 @@
         { act: 'go', to: 'items', icon: 'i-box', title: t('items'), sub: num(S.items.length) + ' ' + t('itemsCount') },
         { act: 'go', to: 'credit', icon: 'i-users', title: t('credit'), sub: out.total > 0 ? money(out.total) + ' ' + t('owes') : t('noCustomers') },
         { act: 'go', to: 'dayend', icon: 'i-chart', title: t('dayEnd'), sub: t('todaySales') },
-        typeKey === 'veg'
+        (TYPES[typeKey] && TYPES[typeKey].rateBoard)
           ? { act: 'go', to: 'rates', icon: 'i-store', title: t('rates'), sub: t('todaysRates') }
           : { act: 'go', to: 'settings', icon: 'i-settings', title: t('settings'), sub: t('yourShop') },
         { act: 'install', icon: 'i-download', title: t('install'), sub: t('offlineReady') }
@@ -902,6 +1025,24 @@
       '<div class="field"><span>' + esc(t('code')) + '</span>' +
       '<input class="input" id="itCode" value="' + esc(it.code || '') + '" inputmode="numeric" placeholder="8901234567890"></div>' +
       '</div>' +
+      (typeMeta().fields.indexOf('batch') >= 0
+        ? '<div class="inline-2">' +
+          '<div class="field"><span>' + esc(t('batch')) + '</span>' +
+          '<input class="input" id="itBatch" value="' + esc(it.batch || '') + '" placeholder="B-1042"></div>' +
+          '<div class="field"><span>' + esc(t('expiry')) + '</span>' +
+          '<input class="input" id="itExpiry" type="month" value="' + esc(it.expiry || '') + '"></div>' +
+          '</div>'
+        : '') +
+      (typeMeta().fields.indexOf('size') >= 0
+        ? '<div class="inline-2">' +
+          '<div class="field"><span>' + esc(t('size')) + '</span>' +
+          '<input class="input" id="itSize" value="' + esc(it.size || '') + '" placeholder="' + esc(typeMeta().key === 'tiles' ? '600x600 mm' : typeMeta().key === 'footwear' ? 'UK 8' : 'M / L / XL') + '"></div>' +
+          (typeMeta().fields.indexOf('color') >= 0
+            ? '<div class="field"><span>' + esc(t('colour')) + '</span>' +
+              '<input class="input" id="itColor" value="' + esc(it.color || '') + '" placeholder="' + esc(t('colour')) + '"></div>'
+            : '') +
+          '</div>'
+        : '') +
       '<div class="btn-row" style="margin-top:16px">' +
       '<button class="btn" data-act="closeSheet">' + esc(t('cancel')) + '</button>' +
       '<button class="btn btn-primary" data-act="saveItem" data-id="' + esc(it.id) + '">' + esc(t('save')) + '</button>' +
@@ -922,6 +1063,12 @@
       category: (($('#itCat') || {}).value || '').trim(),
       code: (($('#itCode') || {}).value || '').trim()
     };
+    ['itBatch', 'itExpiry', 'itSize', 'itColor'].forEach(function (id) {
+      var node = document.getElementById(id);
+      if (!node) return;
+      var key = { itBatch: 'batch', itExpiry: 'expiry', itSize: 'size', itColor: 'color' }[id];
+      payload[key] = String(node.value || '').trim();
+    });
     if (id) {
       S.items = S.items.map(function (x) { return x.id === id ? Object.assign({}, x, payload) : x; });
     } else {
@@ -987,7 +1134,7 @@
   /* ======================================================================
      Screen: bill (billing counter)
      ====================================================================== */
-  function typeMeta() { return TYPES[S.settings.btype || 'kirana']; }
+  function typeMeta() { return TYPES[S.settings.btype || 'kirana'] || TYPES.kirana; }
 
   function todayRate(item) {
     var board = S.rates[dayKey()] || {};
@@ -1000,7 +1147,7 @@
   }
 
   function linePrice(item) {
-    return S.settings.btype === 'veg' ? todayRate(item) : n(item.price);
+    return typeMeta().rateBoard ? todayRate(item) : n(item.price);
   }
 
   function cartTotals() {
@@ -1016,6 +1163,11 @@
     return null;
   }
 
+  function itemExtra(item) {
+    return [item.size, item.color, item.batch ? 'B ' + item.batch : '', item.expiry ? 'Exp ' + item.expiry : '']
+      .filter(Boolean).join(' · ');
+  }
+
   function addToCart(item, qty, priceOverride) {
     var line = findLine(item.id);
     var price = priceOverride != null ? round2(priceOverride) : linePrice(item);
@@ -1025,7 +1177,7 @@
     } else {
       cart.push({
         itemId: item.id, name: item.name, unit: item.unit || typeMeta().unit,
-        price: price, qty: round2(qty)
+        price: price, qty: round2(qty), extra: itemExtra(item)
       });
     }
     save();
@@ -1037,9 +1189,9 @@
       var meta = typeMeta();
       var totals = cartTotals();
       var isRest = type === 'restaurant';
-      var isVeg = type === 'veg';
+      var isVeg = !!meta.rateBoard;
       var board = S.rates[dayKey()] || {};
-      var missingRates = isVeg && S.items.filter(function (it) { return board[it.id] == null; }).length;
+      var missingRates = isVeg ? S.items.filter(function (it) { return board[it.id] == null; }).length : 0;
 
       var head = '<div class="row between"><div><h1 class="page-title">' + esc(t('newBill')) + '</h1>' +
         '<p class="page-sub">' + esc(meta[lang()]) + ' · ' + esc(dayLabel(dayKey())) + '</p></div>' +
@@ -1092,7 +1244,8 @@
           cart.map(function (l, idx) {
             return '<div class="cline">' +
               '<div><div class="cname">' + esc(l.name) + '</div>' +
-              '<div class="cmeta">' + esc(money(l.price) + ' × ' + l.qty + ' ' + (l.unit || '')) + '</div></div>' +
+              '<div class="cmeta">' + esc(money(l.price) + ' × ' + l.qty + ' ' + (l.unit || '')) +
+              (l.extra ? '<br>' + esc(l.extra) : '') + '</div></div>' +
               '<div class="camount num">' + esc(money(round2(l.price * l.qty))) + '</div>' +
               '<div class="cctl">' +
               '<span class="stepper">' +
@@ -1100,8 +1253,8 @@
               '<span class="qv num">' + esc(l.qty) + '</span>' +
               '<button data-act="qtyPlus" data-idx="' + idx + '" aria-label="plus"><svg class="ic"><use href="#i-plus"/></svg></button>' +
               '</span>' +
-              (type === 'veg' || l.unit === 'kg'
-                ? '<button class="btn btn-sm btn-ghost" data-act="editWeight" data-idx="' + idx + '">' + esc(t('weight')) + '</button>'
+              (DECIMAL_UNITS[l.unit] || type === 'veg'
+                ? '<button class="btn btn-sm btn-ghost" data-act="editWeight" data-idx="' + idx + '">' + esc(t('qtyEdit')) + '</button>'
                 : '') +
               '<button class="cdel" data-act="lineDel" data-idx="' + idx + '" aria-label="' + esc(t('delete')) + '"><svg class="ic"><use href="#i-trash"/></svg></button>' +
               '</div></div>';
@@ -1152,9 +1305,9 @@
     var id = btn.getAttribute('data-id');
     var item = S.items.filter(function (x) { return x.id === id; })[0];
     if (!item) return;
-    if (S.settings.btype === 'veg') {
+    if (typeMeta().rateBoard || DECIMAL_UNITS[item.unit || '']) {
       var board = S.rates[dayKey()] || {};
-      if (board[item.id] == null) { openRatePrompt(item); return; }
+      if (typeMeta().rateBoard && board[item.id] == null) { openRatePrompt(item); return; }
       openWeightSheet(item, null);
       return;
     }
@@ -1223,6 +1376,15 @@
   /* ---------------------------------------------------- weight keypad */
   var weightBuf = '';
 
+  function quickWeights(unit) {
+    var u = String(unit || '').toLowerCase();
+    if (u === 'l' || u === 'ml') return ['0.5', '1', '1.5', '2', '5'];
+    if (u === 'sqft' || u === 'ft') return ['10', '20', '50', '100', '200'];
+    if (u === 'metre' || u === 'm') return ['0.5', '1', '1.5', '2', '5'];
+    if (u === 'g') return ['100', '250', '500', '1000'];
+    return ['0.25', '0.5', '1', '2', '5'];
+  }
+
   function openWeightSheet(item, idx) {
     var line = idx != null ? cart[idx] : null;
     weightBuf = line ? String(line.qty) : '';
@@ -1236,7 +1398,7 @@
       '<div class="muted small" id="wAmt" style="margin-top:4px">' + esc(money(0)) + '</div>' +
       '</div>' +
       '<div class="chiprow" style="margin-top:10px">' +
-      ['0.25', '0.5', '1', '2', '5'].map(function (v) {
+      quickWeights(item.unit || 'kg').map(function (v) {
         return '<button class="chip" data-act="wQuick" data-v="' + v + '">' + esc(v) + '</button>';
       }).join('') +
       '</div>' +
@@ -1522,7 +1684,7 @@
       no: S.counters.bill,
       ts: Date.now(),
       items: cart.map(function (l) {
-        return { itemId: l.itemId, name: l.name, qty: n(l.qty), unit: l.unit, price: n(l.price), amount: round2(n(l.price) * n(l.qty)) };
+        return { itemId: l.itemId, name: l.name, qty: n(l.qty), unit: l.unit, price: n(l.price), amount: round2(n(l.price) * n(l.qty)), extra: l.extra || '' };
       }),
       subtotal: totals.sub,
       roundOff: totals.round,
@@ -1564,8 +1726,9 @@
     opts = opts || {};
     var shop = S.settings.shop || {};
     var rows = (bill.items || []).map(function (l) {
-      return '<tr><td>' + esc(l.name) + '<br><span style="color:var(--muted);font-size:11px">' +
-        esc(l.qty + ' ' + (l.unit || '') + ' × ' + money(l.price)) + '</span></td>' +
+      return '<tr><td>' + esc(l.name) +
+        (l.extra ? '<br><span class="rextra">' + esc(l.extra) + '</span>' : '') +
+        '<br><span class="rsub">' + esc(l.qty + ' ' + (l.unit || '') + ' × ' + money(l.price)) + '</span></td>' +
         '<td class="r num">' + esc(money(l.amount)) + '</td></tr>';
     }).join('');
     var payLine = '';
@@ -2058,7 +2221,10 @@
         '<div class="section-title">' + esc(t('backup')) + '</div>' +
         '<div class="sgroup">' +
         '<button class="srow" data-act="backup"><svg class="ic"><use href="#i-download"/></svg>' +
-        '<span style="flex:1"><b>' + esc(t('backup')) + '</b><small>' + esc(t('backupHint')) + '</small></span></button>' +
+        '<span style="flex:1"><b>' + esc(t('backup')) + '</b><small>' +
+        esc(S.meta.lastBackup
+          ? t('lastBackup') + ': ' + S.meta.lastBackup.name + ' · ' + dayLabel(dayKey(S.meta.lastBackup.at))
+          : t('backupHint')) + '</small></span></button>' +
         '<label class="srow" style="cursor:pointer"><svg class="ic"><use href="#i-share"/></svg>' +
         '<span style="flex:1"><b>' + esc(t('restore')) + '</b><small>' + esc(t('restoreHint')) + '</small></span>' +
         '<input type="file" id="restoreFile" accept="application/json,.json" style="display:none"></label>' +
@@ -2111,19 +2277,32 @@
     render();
   };
 
+  function backupName() {
+    var shop = String((S.settings.shop && S.settings.shop.name) || 'shop')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'shop';
+    return 'sv-billing-' + shop + '-' + dayKey() + '.json';
+  }
+
   ACT.backup = function () {
-    var payload = JSON.stringify({ app: 'sv-prime-billing', version: APP_VERSION, exported: new Date().toISOString(), data: S }, null, 2);
+    var name = backupName();
+    var payload = JSON.stringify({
+      app: 'sv-prime-billing', version: APP_VERSION, shop: (S.settings.shop || {}).name || '',
+      exported: new Date().toISOString(), data: S
+    }, null, 2);
     var blob = new Blob([payload], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'sv-billing-backup-' + dayKey() + '.json';
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     setTimeout(function () {
       URL.revokeObjectURL(url);
       a.remove();
     }, 1200);
+    S.meta.lastBackup = { name: name, at: Date.now(), bills: S.bills.length };
+    save(true);
+    render();
     toast(t('exportDone'));
   };
 
