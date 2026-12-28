@@ -53,7 +53,7 @@
       language: 'Language', theme: 'Theme', businessType: 'Business type', newItem: 'New item',
       billSaved: 'Bill saved', addedToCart: 'Added', cartEmpty: 'Cart is empty', cartHint: 'Tap an item to add',
       chooseType: 'What kind of shop is this?', yourShop: 'Your shop', shopSetup: 'Shop details',
-      start: 'Start billing', quickAdd: 'Quick add', favourites: 'Favourites', allItems: 'All items',
+      start: 'Start billing', skipSetup: 'Skip setup, start billing', quickAdd: 'Quick add', favourites: 'Favourites', allItems: 'All items',
       change: 'Change', done: 'Done', name: 'Name', rate: 'Rate', unit: 'Unit',
       mrp: 'MRP', code: 'Barcode / code', category: 'Category', veg: 'Vegetables',
       todaysRates: 'Today\'s rates', setRates: 'Set today\'s rates', saveRates: 'Save rates',
@@ -75,7 +75,7 @@
       billTotal: 'Bill total', itemsCount: 'items', openBills: 'Open', newBillShort: 'New bill',
       clearCart: 'Clear', reset: 'Reset app data', about: 'About', version: 'Version',
       themeLight: 'Light', themeDark: 'Dark', langEn: 'English', langTe: 'తెలుగు',
-      stockHint: 'Keep it short. You can edit anytime.', saved: 'Saved', required: 'Required',
+      stockHint: 'Keep it short. You can edit anytime.', storeBlocked: 'This browser is blocking storage, so bills will not be saved. Open this link in Chrome.', saved: 'Saved', required: 'Required',
       billHistory: 'Recent bills', viewAll: 'View all', rateFor: 'Rate', perKg: 'per kg',
       grossTotal: 'Subtotal', discount: 'Discount', roundOff: 'Round off', payMode: 'Payment mode',
       tableNo: 'Table', parcels: 'Parcel orders', dashboard: 'Dashboard', welcome: 'Welcome',
@@ -98,7 +98,7 @@
       language: 'భాష', theme: 'థీమ్', businessType: 'వ్యాపార రకం', newItem: 'కొత్త వస్తువు',
       billSaved: 'బిల్లు సేవ్ అయింది', addedToCart: 'జోడించారు', cartEmpty: 'బిల్లులో ఏమీ లేదు', cartHint: 'వస్తువు మీద నొక్కి జోడించండి',
       chooseType: 'మీ దుకాణం ఏ రకం?', yourShop: 'మీ దుకాణం', shopSetup: 'దుకాణం వివరాలు',
-      start: 'బిల్లింగ్ మొదలుపెట్టు', quickAdd: 'త్వరగా జోడించు', favourites: 'ముఖ్యమైనవి', allItems: 'అన్ని వస్తువులు',
+      start: 'బిల్లింగ్ మొదలుపెట్టు', skipSetup: 'సెటప్ వదిలేసి బిల్లింగ్ మొదలుపెట్టు', quickAdd: 'త్వరగా జోడించు', favourites: 'ముఖ్యమైనవి', allItems: 'అన్ని వస్తువులు',
       change: 'మార్చు', done: 'పూర్తయింది', name: 'పేరు', rate: 'రేటు', unit: 'యూనిట్',
       mrp: 'ఎంఆర్‌పీ', code: 'బార్‌కోడ్ / కోడ్', category: 'వర్గం', veg: 'కూరగాయలు',
       todaysRates: 'ఈరోజు రేట్లు', setRates: 'ఈరోజు రేట్లు పెట్టు', saveRates: 'రేట్లు సేవ్ చేయి',
@@ -120,7 +120,7 @@
       billTotal: 'బిల్లు మొత్తం', itemsCount: 'వస్తువులు', openBills: 'ఓపెన్', newBillShort: 'కొత్త బిల్లు',
       clearCart: 'ఖాళీ చేయి', reset: 'యాప్ డేటా రీసెట్', about: 'గురించి', version: 'వెర్షన్',
       themeLight: 'లైట్', themeDark: 'డార్క్', langEn: 'English', langTe: 'తెలుగు',
-      stockHint: 'చిన్నగా ఉంచండి. ఎప్పుడైనా మార్చుకోవచ్చు.', saved: 'సేవ్ అయింది', required: 'తప్పనిసరి',
+      stockHint: 'చిన్నగా ఉంచండి. ఎప్పుడైనా మార్చుకోవచ్చు.', storeBlocked: 'ఈ బ్రౌజర్ స్టోరేజ్ ను బ్లాక్ చేసింది, బిల్లులు సేవ్ అవ్వవు. ఈ లింక్ Chrome లో తెరవండి.', saved: 'సేవ్ అయింది', required: 'తప్పనిసరి',
       billHistory: 'ఇటీవలి బిల్లులు', viewAll: 'అన్నీ చూడు', rateFor: 'రేటు', perKg: 'కిలోకు',
       grossTotal: 'సబ్ టోటల్', discount: 'తగ్గింపు', roundOff: 'రౌండ్ ఆఫ్', payMode: 'చెల్లింపు విధానం',
       tableNo: 'టేబుల్', parcels: 'పార్శిల్ ఆర్డర్లు', dashboard: 'డాష్‌బోర్డ్', welcome: 'స్వాగతం',
@@ -214,7 +214,7 @@
     return {
       v: APP_VERSION,
       settings: {
-        lang: 'en', theme: 'light', btype: null,
+        lang: 'en', theme: 'light', btype: 'kirana',
         shop: { name: '', owner: '', phone: '', address: '', upi: '', gstin: '' },
         billPrefix: 'INV', onboarded: false
       },
@@ -251,8 +251,15 @@
   function save(now) {
     S.meta.updated = Date.now();
     var write = function () {
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
-      catch (e) { console.error('save failed', e); toast('Storage full'); }
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(S));
+        if (storageBroken) { storageBroken = false; var sb = $('#storebar'); if (sb) sb.hidden = true; }
+      } catch (e) {
+        console.error('save failed', e);
+        storageBroken = true;
+        var bar = $('#storebar');
+        if (bar) { bar.hidden = false; }
+      }
     };
     if (now) { clearTimeout(saveTimer); write(); return; }
     clearTimeout(saveTimer);
@@ -267,9 +274,25 @@
   var ACT = {};
   var current = { name: '', param: '' };
   var installEvent = null;
+  var storageBroken = false;
   var cart = [];          // working bill lines
   var billCtx = { table: '', kind: 'dine', note: '' };
   var ratesDraft = {};    // veg rate board editing buffer
+
+  function fatal(msg, hint) {
+    var bar = $('#errbar'), txt = $('#errbarText');
+    if (!bar || !txt) return;
+    txt.textContent = String(msg || 'Something went wrong') + (hint ? ' — ' + hint : '');
+    bar.hidden = false;
+  }
+  function clearFatal() { var bar = $('#errbar'); if (bar) bar.hidden = true; }
+  window.addEventListener('error', function (e) {
+    fatal('App error: ' + ((e && e.message) || 'unknown'), 'tap Reload');
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason;
+    fatal('App error: ' + ((r && r.message) || r || 'unknown'), 'tap Reload');
+  });
 
   function applyChrome() {
     var dark = S.settings.theme === 'dark';
@@ -325,7 +348,7 @@
   function render() {
     var r = parseHash();
     var screen = SCREENS[r.name] || SCREENS.home;
-    if (!screen) return;
+    if (!screen) { fatal('No screen for ' + r.name); return; }
     current = r;
     var showTabs = !!TAB_ROUTES[r.name];
     var tabbar = $('#tabbar');
@@ -335,7 +358,17 @@
     var back = $('#backBtn');
     if (back) back.hidden = !(r.name === 'receipt' || r.name === 'settings' || r.name === 'customer' || r.name === 'rates');
     closeSheet(true);
-    view.innerHTML = screen.render(r.param);
+    var html;
+    try {
+      html = screen.render(r.param);
+    } catch (e) {
+      console.error('render ' + r.name, e);
+      fatal('Screen failed to draw: ' + (e && e.message), 'tap Reload');
+      html = '<div class="empty"><b>Something went wrong</b>' +
+        '<div style="margin-top:12px"><button class="btn btn-primary btn-sm" data-act="reloadApp">Reload</button></div></div>';
+    }
+    clearFatal();
+    view.innerHTML = html;
     document.querySelectorAll('.tab').forEach(function (a) {
       if (a.getAttribute('data-route') === r.name) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -379,7 +412,10 @@
     var fn = ACT[act];
     if (!fn) return;
     if (tgt.tagName === 'A' && tgt.getAttribute('href') === '#') ev.preventDefault();
-    try { fn(tgt, ev); } catch (e) { console.error('action ' + act, e); toast('Something went wrong'); }
+    try { fn(tgt, ev); } catch (e) {
+      console.error('action ' + act, e);
+      fatal('Tap failed: ' + act + ' — ' + ((e && e.message) || 'error'), 'tap Reload');
+    }
   });
 
   document.addEventListener('keydown', function (ev) {
@@ -391,6 +427,8 @@
   });
 
   ACT.closeSheet = function () { closeSheet(); };
+  ACT.reloadApp = function () { location.reload(); };
+  ACT.dismissStore = function () { var b = $('#storebar'); if (b) b.hidden = true; };
 
   ACT.toggleLang = function () {
     S.settings.lang = lang() === 'te' ? 'en' : 'te';
@@ -493,7 +531,10 @@
           '<button data-act="setupLang" data-lang="en" aria-pressed="' + (lang() === 'en') + '">English</button>' +
           '<button data-act="setupLang" data-lang="te" aria-pressed="' + (lang() === 'te') + '">తెలుగు</button>' +
           '</div></div>' +
-          '<button class="btn btn-primary btn-block btn-lg" style="margin-top:18px" data-act="setupNext">' + esc(t('next')) + '</button>' +
+          '<div class="actionbar">' +
+          '<button class="btn btn-primary btn-block btn-lg" data-act="setupNext">' + esc(t('next')) + '</button>' +
+          '<button class="btn btn-ghost btn-block btn-sm" style="margin-top:8px" data-act="setupSkip">' + esc(t('skipSetup')) + '</button>' +
+          '</div>' +
           '</div>';
       }
 
@@ -512,9 +553,12 @@
           '<div class="field"><span>' + esc(t('upiId')) + '</span>' +
           '<input class="input" id="fUpi" value="' + esc(sh.upi || '') + '" placeholder="shopname@okicici" autocapitalize="off" spellcheck="false"></div>' +
           '<p class="input-hint">' + esc(t('upiHint')) + '</p>' +
-          '<div class="btn-row" style="margin-top:18px">' +
+          '<div class="actionbar">' +
+          '<div class="btn-row">' +
           '<button class="btn" data-act="setupBack">' + esc(t('back')) + '</button>' +
           '<button class="btn btn-primary" data-act="setupNext">' + esc(t('next')) + '</button>' +
+          '</div>' +
+          '<button class="btn btn-ghost btn-block btn-sm" style="margin-top:8px" data-act="setupSkip">' + esc(t('skipSetup')) + '</button>' +
           '</div></div>';
       }
 
@@ -529,8 +573,10 @@
         '<div class="row between"><span>' + esc(t('items')) + '</span><b>' + num(count) + '</b></div>' +
         '<p class="small muted" style="margin-top:6px">' + esc(t('stockHint')) + '</p>' +
         '</div>' +
-        '<button class="btn btn-primary btn-block btn-lg" style="margin-top:18px" data-act="setupFinish">' + esc(t('start')) + '</button>' +
-        '<button class="btn btn-ghost btn-block" style="margin-top:10px" data-act="setupBack">' + esc(t('back')) + '</button>' +
+        '<div class="actionbar">' +
+        '<button class="btn btn-primary btn-block btn-lg" data-act="setupFinish">' + esc(t('start')) + '</button>' +
+        '<button class="btn btn-ghost btn-block btn-sm" style="margin-top:8px" data-act="setupBack">' + esc(t('back')) + '</button>' +
+        '</div>' +
         '</div>';
     }
   };
@@ -538,7 +584,10 @@
   ACT.setupType = function (btn) {
     S.settings.btype = btn.getAttribute('data-type');
     save();
-    render();
+    var cards = document.querySelectorAll('[data-act="setupType"]');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].setAttribute('aria-pressed', cards[i] === btn ? 'true' : 'false');
+    }
   };
 
   ACT.setupLang = function (btn) {
@@ -549,9 +598,10 @@
 
   ACT.setupNext = function () {
     if (setupStep === 1) {
-      if (!S.settings.btype) { toast(t('chooseType')); return; }
+      if (!S.settings.btype) S.settings.btype = 'kirana';
       setupStep = 2;
       setupErr = '';
+      save();
       render();
       return;
     }
@@ -577,6 +627,18 @@
       return;
     }
     ACT.setupFinish();
+  };
+
+  ACT.setupSkip = function () {
+    if (!S.settings.btype) S.settings.btype = 'kirana';
+    if (!S.settings.shop.name) S.settings.shop.name = 'My Shop';
+    if (!S.items.length) S.items = starterItems(S.settings.btype);
+    S.settings.onboarded = true;
+    save(true);
+    setupStep = 1;
+    setupErr = '';
+    go('home', true);
+    toast(t('saved'));
   };
 
   ACT.setupBack = function () {
@@ -2130,6 +2192,14 @@
      ====================================================================== */
   function boot() {
     S = load();
+    try {
+      localStorage.setItem('__svb', '1');
+      localStorage.removeItem('__svb');
+    } catch (e) {
+      storageBroken = true;
+      var sb = $('#storebar');
+      if (sb) sb.hidden = false;
+    }
     var lb = $('#langBtn'); if (lb) lb.addEventListener('click', function () { ACT.toggleLang(); });
     var tb = $('#themeBtn'); if (tb) tb.addEventListener('click', function () { ACT.toggleTheme(); });
     var bb = $('#backBtn'); if (bb) bb.addEventListener('click', function () { ACT.back(); });
