@@ -6,6 +6,9 @@
   'use strict';
 
   var STORE_KEY = 'svbilling.v1';
+  var DEMO_KEY = 'svbilling.demo.v1';
+  var demoMode = false;
+  function storeKey() { return demoMode ? DEMO_KEY : STORE_KEY; }
   var APP_VERSION = '1.0.0';
 
   /* ---------------------------------------------------------------- types */
@@ -322,6 +325,8 @@
       combinedDay: 'Both counters together', otherCounters: 'Other counters', counterSaved: 'Counter saved',
       gstinBad: 'GSTIN must be 15 characters, like 36ABCDE1234F1Z5', state: 'State', dayFileBad: 'That file is not a counter file', importedDay: 'Counter file imported',
       ofTotal: 'of', thisCounter: 'This counter', noGst: 'No GST bills today',
+      shopType: 'Shop type', runSetup: 'Run setup again', seeDemo: 'See a demo shop',
+      startOwn: 'Start your own shop', demoNote: 'Demo shop. This is not your shop data.',
       cashAfter: 'Cash after expenses', stockHintItem: 'Optional. Bills reduce it; you can add stock here.'
     },
     te: {
@@ -387,6 +392,8 @@
       combinedDay: 'రెండు కౌంటర్లు కలిపి', otherCounters: 'ఇతర కౌంటర్లు', counterSaved: 'కౌంటర్ సేవ్ అయింది',
       gstinBad: 'జీఎస్‌టీ నంబర్ 15 అక్షరాలు ఉండాలి, ఉదా: 36ABCDE1234F1Z5', state: 'రాష్ట్రం', dayFileBad: 'ఇది కౌంటర్ ఫైల్ కాదు', importedDay: 'కౌంటర్ ఫైల్ తీసుకున్నాం',
       ofTotal: 'లో', thisCounter: 'ఈ కౌంటర్', noGst: 'ఈరోజు జీఎస్‌టీ బిల్లులు లేవు',
+      shopType: 'దుకాణం రకం', runSetup: 'సెటప్ మళ్ళీ చేయి', seeDemo: 'డెమో దుకాణం చూడండి',
+      startOwn: 'మీ దుకాణం మొదలుపెట్టు', demoNote: 'ఇది డెమో దుకాణం. ఇది మీ దుకాణం డేటా కాదు.',
       cashAfter: 'ఖర్చుల తర్వాత నగదు', stockHintItem: 'ఐచ్ఛికం. బిల్లు వేస్తే తగ్గుతుంది. ఇక్కడ నిల్వ జోడించవచ్చు.'
     }
   };
@@ -488,7 +495,7 @@
 
   function load() {
     try {
-      var raw = localStorage.getItem(STORE_KEY);
+      var raw = localStorage.getItem(storeKey());
       if (!raw) return blankState();
       var d = JSON.parse(raw);
       var base = blankState();
@@ -520,7 +527,7 @@
     S.meta.updated = Date.now();
     var write = function () {
       try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(S));
+        localStorage.setItem(storeKey(), JSON.stringify(S));
         if (storageBroken) { storageBroken = false; var sb = $('#storebar'); if (sb) sb.hidden = true; }
       } catch (e) {
         console.error('save failed', e);
@@ -581,6 +588,8 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', dark ? '#0A0E11' : '#0B4F45');
 
+    var dbar = $('#demobar');
+    if (dbar) dbar.hidden = !demoMode;
     var shop = S.settings.shop || {};
     var brand = $('#brandName'), sub = $('#brandSub');
     if (brand) brand.textContent = shop.name || 'SV Prime Billing';
@@ -823,6 +832,7 @@
           '<div class="actionbar">' +
           '<button class="btn btn-primary btn-block btn-lg" data-act="setupNext">' + esc(t('next')) + '</button>' +
           '<button class="btn btn-ghost btn-block btn-sm" style="margin-top:8px" data-act="setupSkip">' + esc(t('skipSetup')) + '</button>' +
+          '<a class="btn btn-ghost btn-block btn-sm" style="margin-top:6px" href="?demo=1">' + esc(t('seeDemo')) + '</a>' +
           '</div>' +
           '</div>';
       }
@@ -2817,8 +2827,15 @@
         '<p class="input-hint">' + esc(t('upiHint')) + '</p>' +
         '</div>' +
 
-        '<div class="section-title">' + esc(t('businessType')) + '</div>' +
-        '<div class="chiprow">' + typesHtml + '</div>' +
+        '<div class="section-title">' + esc(t('shopType')) + '</div>' +
+        '<div class="sgroup">' +
+        '<button class="srow" data-act="openTypePicker"><svg class="ic"><use href="#i-store"/></svg>' +
+        '<span style="flex:1"><b>' + esc(TYPES[typeKey] ? TYPES[typeKey][lang()] : '') + '</b>' +
+        '<small>' + esc(groupLabel(TYPES[typeKey] ? TYPES[typeKey].group : '')) + '</small></span>' +
+        '<svg class="ic" style="color:var(--muted)"><use href="#i-edit"/></svg></button>' +
+        '<button class="srow" data-act="runSetup"><svg class="ic"><use href="#i-check"/></svg>' +
+        '<span style="flex:1"><b>' + esc(t('runSetup')) + '</b><small>' + esc(t('skipSetup')) + '</small></span></button>' +
+        '</div>' +
 
         '<div class="section-title">' + esc(t('language')) + ' · ' + esc(t('theme')) + '</div>' +
         '<div class="inline-2">' +
@@ -2886,6 +2903,70 @@
         '</div>' +
         '</div>';
     }
+  };
+
+  var pickGroup = 'daily';
+  function groupLabel(key) {
+    var g = GROUPS.filter(function (x) { return x.key === key; })[0];
+    return g ? (g[lang()] || g.en) : '';
+  }
+
+  function typePickerHtml() {
+    var chips = GROUPS.map(function (g) {
+      return '<button class="chip" data-act="typePickGroup" data-group="' + g.key + '" aria-pressed="' + (pickGroup === g.key) + '">' +
+        esc(g[lang()] || g.en) + '</button>';
+    }).join('');
+    var cards = typesInGroup(pickGroup).map(function (k) {
+      var x = TYPES[k];
+      return '<button class="btype" data-act="typePick" data-type="' + k + '" aria-pressed="' + (S.settings.btype === k) + '">' +
+        '<span class="bt-ic"><svg class="ic"><use href="#' + x.icon + '"/></svg></span>' +
+        '<b>' + esc(x[lang()]) + '</b><small>' + esc(lang() === 'te' ? x.blurbTe : x.blurbEn) + '</small></button>';
+    }).join('');
+    return '<h3>' + esc(t('shopType')) + '</h3>' +
+      '<p class="sheet-sub">' + esc(TYPES[S.settings.btype] ? TYPES[S.settings.btype][lang()] : '') + '</p>' +
+      '<div class="chiprow">' + chips + '</div>' +
+      '<div class="btype-grid" style="margin-top:10px">' + cards + '</div>' +
+      '<div class="btn-row" style="margin-top:14px"><button class="btn" data-act="closeSheet">' + esc(t('cancel')) + '</button></div>';
+  }
+
+  ACT.openTypePicker = function () {
+    pickGroup = (TYPES[S.settings.btype] && TYPES[S.settings.btype].group) || 'daily';
+    openSheet(typePickerHtml());
+  };
+
+  ACT.typePickGroup = function (btn) {
+    pickGroup = btn.getAttribute('data-group');
+    var sheet = document.getElementById('sheet');
+    if (sheet) sheet.innerHTML = '<div class="sheet-grip"></div>' + typePickerHtml();
+  };
+
+  ACT.typePick = function (btn) {
+    var k = btn.getAttribute('data-type');
+    if (!TYPES[k]) return;
+    S.settings.btype = k;
+    save(true);
+    closeSheet();
+    render();
+    toast(TYPES[k][lang()]);
+  };
+
+  ACT.runSetup = function () {
+    setupStep = 1;
+    setupErr = '';
+    setupErrField = '';
+    S.settings.onboarded = false;
+    save(true);
+    closeSheet();
+    go('setup', true);
+  };
+
+  ACT.openDemo = function () {
+    var base = location.pathname + location.search.replace(/([?&])demo=1/g, '');
+    location.href = location.pathname + '?demo=1#/home';
+  };
+
+  ACT.exitDemo = function () {
+    location.href = location.pathname;
   };
 
   ACT.saveShop = function () {
@@ -3050,7 +3131,7 @@
 
   ACT.resetAll = function () {
     if (!confirm(t('reset') + '?')) return;
-    localStorage.removeItem(STORE_KEY);
+    localStorage.removeItem(storeKey());
     S = blankState();
     setupStep = 1;
     cart = [];
@@ -3061,57 +3142,112 @@
   /* ======================================================================
      Demo data (only with ?demo=1 on an empty app, used for checks)
      ====================================================================== */
-  function seedDemo() {
+  function seedDemoShop() {
     S = blankState();
     S.settings.btype = 'kirana';
     S.settings.onboarded = true;
+    S.settings.gstMode = 'regular';
+    S.settings.counterName = 'Counter 1';
+    S.settings.counterPrefix = 'C1';
+    S.settings.printSize = '58';
     S.settings.shop = {
-      name: 'Sri Lakshmi Kirana Store', owner: 'D Srinivas', phone: '9177226638',
-      address: 'Main Road, Kukatpally, Hyderabad', upi: 'srilakshmikirana@okicici', gstin: ''
+      name: 'SV PRIME KIRANA GENERAL STORE', owner: '',
+      phone: '', address: 'Main Road, Kukatpally, Hyderabad',
+      upi: 'svprimekirana@okicici', gstin: '36ABCDE1234F1Z5'
     };
-    S.items = starterItems('kirana').concat([
-      { id: uid('it'), name: 'Toor Dal 1kg', price: 165, unit: 'kg', category: 'Pulses', code: '8901001', fav: true, mrp: 180 },
-      { id: uid('it'), name: 'Sunflower Oil 1L', price: 149, unit: 'l', category: 'Oil', code: '8901002', fav: true, mrp: 160 },
-      { id: uid('it'), name: 'Biscuit Pack', price: 20, unit: 'pcs', category: 'Snacks', code: '8901003', fav: false, mrp: 20 }
-    ]);
-    S.customers = [
-      { id: 'cu-demo-1', name: 'Ramesh', phone: '9848012345', created: Date.now() },
-      { id: 'cu-demo-2', name: 'Lakshmi', phone: '9866123456', created: Date.now() }
+    var rows = [
+      ['Sona Masoori Rice', 58, 'kg', 5, '1006'],
+      ['Toor Dal', 165, 'kg', 5, '0713'],
+      ['Chana Dal', 95, 'kg', 5, '0713'],
+      ['Urad Dal', 140, 'kg', 5, '0713'],
+      ['Sunflower Oil 1 L', 149, 'l', 5, '1512'],
+      ['Groundnut Oil 1 L', 210, 'l', 5, '1512'],
+      ['Aashirvaad Atta 5 kg', 275, 'pcs', 5, '1101'],
+      ['Sugar', 46, 'kg', 5, '1701'],
+      ['Tata Salt 1 kg', 28, 'pcs', 5, '2501'],
+      ['Milk 500 ml', 30, 'pcs', 0, '0401'],
+      ['Curd 500 g', 35, 'pcs', 0, '0403'],
+      ['Tea Powder 250 g', 140, 'pcs', 5, '0902'],
+      ['Bath Soap', 45, 'pcs', 18, '3401'],
+      ['Detergent 1 kg', 110, 'pcs', 18, '3402'],
+      ['Biscuit Pack', 20, 'pcs', 18, '1905']
     ];
-    var today = new Date();
-    var mk = function (hour, minute, lines, mode, cust) {
-      var ts = new Date(today.getFullYear(), today.getMonth(), today.getDate(), hour, minute).getTime();
-      var total = 0;
-      var items = lines.map(function (l) {
-        var it = S.items.filter(function (x) { return x.name === l[0]; })[0] || S.items[0];
+    S.items = rows.map(function (r) {
+      return {
+        id: uid('it'), name: r[0], nameTe: '', price: r[1], unit: r[2], gst: r[3], hsn: r[4],
+        mrp: 0, code: '', category: '', fav: true, created: Date.now(), stock: null
+      };
+    });
+    S.customers = [{ id: 'cu-demo-ramesh', name: 'Ramesh', phone: '9848012345', created: Date.now() }];
+
+    var byName = function (nm) { return S.items.filter(function (x) { return x.name === nm; })[0]; };
+    var mk = function (hour, minute, lines, mode, opts) {
+      opts = opts || {};
+      var d = new Date();
+      var ts = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hour, minute).getTime();
+      var items = [];
+      var sub = 0;
+      lines.forEach(function (l) {
+        var it = byName(l[0]);
         var amount = round2(it.price * l[1]);
-        total += amount;
-        return { itemId: it.id, name: it.name, qty: l[1], unit: it.unit, price: it.price, amount: amount };
+        sub += amount;
+        items.push({
+          itemId: it.id, name: it.name, qty: l[1], unit: it.unit, price: it.price,
+          amount: amount, gst: it.gst, hsn: it.hsn, extra: ''
+        });
       });
-      total = Math.round(total);
+      sub = round2(sub);
+      var total = Math.round(sub);
       S.counters.bill += 1;
       var pay = { mode: mode, cash: 0, upi: 0, credit: 0 };
       if (mode === 'cash') pay.cash = total;
       else if (mode === 'upi') pay.upi = total;
-      else if (mode === 'split') { pay.cash = Math.floor(total / 2); pay.upi = total - pay.cash; }
-      else pay.credit = total;
+      else if (mode === 'credit') pay.credit = total;
+      var gstRows = [];
+      if (opts.gst) {
+        var byRate = {};
+        items.forEach(function (l) {
+          var r = n(l.gst);
+          if (!byRate[r]) byRate[r] = 0;
+          byRate[r] = round2(byRate[r] + l.amount);
+        });
+        Object.keys(byRate).map(Number).sort(function (a, b) { return a - b; }).forEach(function (r) {
+          var gross = byRate[r];
+          var taxable = round2(gross / (1 + r / 100));
+          var tax = round2(gross - taxable);
+          var c = round2(tax / 2);
+          gstRows.push({ rate: r, gross: gross, taxable: taxable, cgst: c, sgst: round2(tax - c), tax: tax });
+        });
+      }
       var bill = {
-        id: uid('bl'), no: S.counters.bill, ts: ts, items: items, subtotal: total, roundOff: 0,
-        total: total, pay: pay, mode: mode,
-        customerId: cust ? cust.id : '', customerName: cust ? cust.name : '', customerPhone: cust ? cust.phone : '',
-        table: '', kind: 'dine', note: ''
+        id: uid('bl'), no: S.counters.bill, noText: 'C1-' + S.counters.bill, counter: 'Counter 1',
+        ts: ts, items: items, subtotal: sub, discount: 0, roundOff: round2(total - sub), total: total,
+        pay: pay, mode: mode,
+        customerId: opts.cust ? opts.cust.id : '', customerName: opts.cust ? opts.cust.name : '',
+        customerPhone: opts.cust ? opts.cust.phone : '',
+        table: '', kind: 'dine', note: '',
+        gst: {
+          on: !!opts.gst, mode: opts.gst ? 'regular' : 'off', gstin: opts.gst ? S.settings.shop.gstin : '',
+          rows: gstRows,
+          taxable: round2(gstRows.reduce(function (a, r) { return a + r.taxable; }, 0)),
+          cgst: round2(gstRows.reduce(function (a, r) { return a + r.cgst; }, 0)),
+          sgst: round2(gstRows.reduce(function (a, r) { return a + r.sgst; }, 0))
+        }
       };
       S.bills.push(bill);
-      if (mode === 'credit' && cust) {
-        S.ledger.push({ id: uid('lg'), ts: ts, customerId: cust.id, type: 'credit', amount: total, billId: bill.id, note: 'Bill #' + bill.no });
+      if (mode === 'credit' && opts.cust) {
+        S.ledger.push({
+          id: uid('lg'), ts: ts, customerId: opts.cust.id, type: 'credit',
+          amount: total, billId: bill.id, note: 'Bill ' + bill.noText
+        });
       }
+      return bill;
     };
-    mk(9, 15, [['Rice', 2], ['Sugar', 1]], 'cash');
-    mk(10, 40, [['Milk', 3], ['Bread', 1]], 'upi');
-    mk(12, 5, [['Rice', 5], ['Toor Dal 1kg', 1], ['Sunflower Oil 1L', 2]], 'split');
-    mk(17, 20, [['Biscuit Pack', 4], ['Tea powder', 1]], 'cash');
-    mk(19, 5, [['Rice', 3], ['Sugar', 2]], 'credit', S.customers[0]);
-    S.ledger.push({ id: uid('lg'), ts: Date.now() - 86400000, customerId: 'cu-demo-2', type: 'credit', amount: 320, note: 'Bill #3' });
+
+    mk(9, 15, [['Sona Masoori Rice', 2], ['Toor Dal', 1]], 'cash');
+    mk(10, 40, [['Sunflower Oil 1 L', 1], ['Aashirvaad Atta 5 kg', 1], ['Sugar', 1]], 'upi');
+    mk(12, 5, [['Milk 500 ml', 2], ['Curd 500 g', 1], ['Biscuit Pack', 2], ['Tea Powder 250 g', 1]], 'credit', { cust: S.customers[0] });
+    mk(17, 30, [['Detergent 1 kg', 1], ['Bath Soap', 2], ['Tata Salt 1 kg', 2]], 'upi', { gst: true });
     save(true);
   }
 
@@ -3119,7 +3255,9 @@
      Boot
      ====================================================================== */
   function boot() {
+    try { demoMode = new URLSearchParams(location.search).get('demo') === '1'; } catch (e) { demoMode = false; }
     S = load();
+    if (demoMode && !S.settings.onboarded) { seedDemoShop(); save(true); }
     try {
       localStorage.setItem('__svb', '1');
       localStorage.removeItem('__svb');
@@ -3131,8 +3269,6 @@
     var lb = $('#langBtn'); if (lb) lb.addEventListener('click', function () { ACT.toggleLang(); });
     var tb = $('#themeBtn'); if (tb) tb.addEventListener('click', function () { ACT.toggleTheme(); });
     var bb = $('#backBtn'); if (bb) bb.addEventListener('click', function () { ACT.back(); });
-    var params = new URLSearchParams(location.search);
-    if (params.get('demo') === '1' && !S.settings.onboarded) seedDemo();
     applyChrome();
     render();
 
