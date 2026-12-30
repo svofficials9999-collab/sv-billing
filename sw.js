@@ -1,11 +1,11 @@
 /* SV Prime Billing - offline shell */
-const VERSION = 'svb-v13';
+const VERSION = 'svb-v14';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/app.css',
-  './assets/app.js',
+  './assets/app.css?v=1.1.0',
+  './assets/app.js?v=1.1.0',
   './assets/qr.js',
   './assets/fonts/inter-latin.woff2',
   './assets/fonts/NotoSansTelugu-Regular.ttf',
