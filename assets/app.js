@@ -9,7 +9,7 @@
   var DEMO_KEY = 'svbilling.demo.v1';
   var demoMode = false;
   function storeKey() { return demoMode ? DEMO_KEY : STORE_KEY; }
-  var APP_VERSION = '1.0.0';
+  var APP_VERSION = '1.1.0';
 
   /* ---------------------------------------------------------------- types */
   var GROUPS = [
@@ -327,7 +327,21 @@
       ofTotal: 'of', thisCounter: 'This counter', noGst: 'No GST bills today',
       shopType: 'Shop type', runSetup: 'Run setup again', seeDemo: 'See a demo shop',
       startOwn: 'Start your own shop', demoNote: 'Demo shop. This is not your shop data.',
-      cashAfter: 'Cash after expenses', stockHintItem: 'Optional. Bills reduce it; you can add stock here.'
+      cashAfter: 'Cash after expenses', stockHintItem: 'Optional. Bills reduce it; you can add stock here.',
+      howToBill: 'How to make a bill', threeSteps: 'Three steps',
+      firstBill: 'Make your first bill',
+      firstBillSub: 'No bills yet. Your first bill takes under a minute.',
+      gs1: 'Tap the items the customer is buying',
+      gs1s: 'They land in the bill at the bottom of the screen.',
+      gs2: 'For kilo items set the weight, then tap Charge',
+      gs2s: 'Use the weight keypad, or + and − for pieces.',
+      gs3: 'Take cash or show the UPI QR, then share or print',
+      gs3s: 'The bill goes to WhatsApp, or prints on a thermal printer.',
+      guideTip: 'Open this again any time from the ? button at the top.',
+      gotIt: 'Got it', pickItems: 'Pick the items I sell',
+      moreDetails: 'Address, GST and other details',
+      quickHint: 'The shop name is enough to start. Everything can be changed later in Settings.',
+      todayLabel: 'Today', startBilling: 'Start billing', nameNeeded: 'Enter your shop name'
     },
     te: {
       home: 'హోమ్', newBill: 'బిల్లు', items: 'వస్తువులు', itemsShort: 'సరుకు', credit: 'అప్పులు', dayEnd: 'రోజు ముగింపు', dayEndShort: 'రోజు',
@@ -394,7 +408,21 @@
       ofTotal: 'లో', thisCounter: 'ఈ కౌంటర్', noGst: 'ఈరోజు జీఎస్‌టీ బిల్లులు లేవు',
       shopType: 'దుకాణం రకం', runSetup: 'సెటప్ మళ్ళీ చేయి', seeDemo: 'డెమో దుకాణం చూడండి',
       startOwn: 'మీ దుకాణం మొదలుపెట్టు', demoNote: 'ఇది డెమో దుకాణం. ఇది మీ దుకాణం డేటా కాదు.',
-      cashAfter: 'ఖర్చుల తర్వాత నగదు', stockHintItem: 'ఐచ్ఛికం. బిల్లు వేస్తే తగ్గుతుంది. ఇక్కడ నిల్వ జోడించవచ్చు.'
+      cashAfter: 'ఖర్చుల తర్వాత నగదు', stockHintItem: 'ఐచ్ఛికం. బిల్లు వేస్తే తగ్గుతుంది. ఇక్కడ నిల్వ జోడించవచ్చు.',
+      howToBill: 'బిల్లు ఎలా వేయాలి', threeSteps: 'మూడు స్టెప్పులు',
+      firstBill: 'మొదటి బిల్లు వేయండి',
+      firstBillSub: 'ఇంకా బిల్లులు లేవు. మొదటి బిల్లు ఒక నిమిషంలో పూర్తవుతుంది.',
+      gs1: 'కస్టమర్ కొనే వస్తువులను నొక్కండి',
+      gs1s: 'అవి కింద బిల్లులో చేరుతాయి.',
+      gs2: 'కిలో వస్తువులకు బరువు పెట్టి, బిల్లు వేయి నొక్కండి',
+      gs2s: 'బరువు కీప్యాడ్ వాడండి. పీసులకు + మరియు − బటన్లు.',
+      gs3: 'నగదు తీసుకోండి లేదా యూపీఐ క్యూర్ చూపండి, తర్వాత పంపండి లేదా ప్రింట్ చేయండి',
+      gs3s: 'బిల్లు వాట్సాప్‌లో పంపవచ్చు, థర్మల్ ప్రింటర్‌లో ప్రింట్ చేయవచ్చు.',
+      guideTip: 'పైన ? బటన్ నొక్కితే ఈ గైడ్ మళ్ళీ తెరుచుకుంటుంది.',
+      gotIt: 'అర్థమైంది', pickItems: 'నేను అమ్మే వస్తువులు ఎంచుకో',
+      moreDetails: 'చిరునామా, జీఎస్టీ, ఇతర వివరాలు',
+      quickHint: 'దుకాణం పేరు చాలు. తర్వాత సెట్టింగ్స్‌లో అన్నీ మార్చుకోవచ్చు.',
+      todayLabel: 'ఈరోజు', startBilling: 'బిల్లింగ్ మొదలుపెట్టు', nameNeeded: 'దుకాణం పేరు పెట్టండి'
     }
   };
 
@@ -482,9 +510,9 @@
     return {
       v: APP_VERSION,
       settings: {
-        lang: 'en', theme: 'light', btype: 'kirana',
+        lang: 'en', theme: 'dark', btype: 'kirana',
         shop: { name: '', owner: '', phone: '', address: '', upi: '', gstin: '' },
-        billPrefix: 'INV', onboarded: false, lowStock: 5, printSize: '58',
+        billPrefix: 'INV', onboarded: false, lowStock: 5, printSize: '58', guideSeen: false,
         gstMode: 'off', counterName: 'Counter 1', counterPrefix: 'C1', counterId: uid('ct')
       },
       items: [], bills: [], customers: [], ledger: [], rates: {}, expenses: [], counterDays: {},
@@ -515,6 +543,9 @@
       d.rates = d.rates && typeof d.rates === 'object' ? d.rates : {};
       d.counters = Object.assign(base.counters, d.counters || {});
       d.meta = Object.assign(base.meta, d.meta || {});
+      // v1.1: the premium look is dark by default. Anyone who never chose a
+      // theme themselves moves to it once; a chosen theme is left alone.
+      if (!d.meta.themeChosen) d.settings.theme = 'dark';
       return d;
     } catch (e) {
       console.error('load failed', e);
@@ -731,6 +762,7 @@
 
   ACT.toggleTheme = function () {
     S.settings.theme = S.settings.theme === 'dark' ? 'light' : 'dark';
+    S.meta.themeChosen = true;
     save(true);
     applyChrome();
     render();
@@ -777,6 +809,7 @@
      Screen: setup (business type, shop details, starter items)
      ====================================================================== */
   var setupStep = 1;
+  var setupQuick = false;
   var setupGroup = 'daily';
   var setupErr = '';
   var setupErrField = '';
@@ -812,26 +845,40 @@
           return '<button class="chip" data-act="setupGroup" data-group="' + g.key + '" aria-pressed="' + (setupGroup === g.key) + '">' +
             esc(g[lang()] || g.en) + '</button>';
         }).join('');
-        var cards = typesInGroup(setupGroup).map(function (k) {
+        var typeChips = typesInGroup(setupGroup).map(function (k) {
           var x = TYPES[k];
-          return '<button class="btype" data-act="setupType" data-type="' + k + '" aria-pressed="' +
+          return '<button class="chip typechip" data-act="setupType" data-type="' + k + '" aria-pressed="' +
             (S.settings.btype === k ? 'true' : 'false') + '">' +
-            '<span class="bt-ic"><svg class="ic"><use href="#' + x.icon + '"/></svg></span>' +
-            '<b>' + esc(x[lang()]) + '</b>' +
-            '<small>' + esc(lang() === 'te' ? x.blurbTe : x.blurbEn) + '</small>' +
-            '</button>';
+            '<svg class="ic"><use href="#' + x.icon + '"/></svg>' + esc(x[lang()]) + '</button>';
         }).join('');
+        var sh0 = S.settings.shop || {};
         return '<div class="view-inner">' + bar + head +
-          '<div class="chiprow" style="margin-bottom:10px">' + groups + '</div>' +
-          '<div class="btype-grid">' + cards + '</div>' +
+          '<div class="card qcard">' +
+          '<div class="field" style="margin-top:0"><span>' + esc(t('shopName')) + ' *</span>' +
+          '<input class="input input-lg' + (setupErrField === 'name' ? ' input-error' : '') + '" id="fShop" value="' + esc(sh0.name || '') + '" placeholder="Sri Lakshmi Kirana Store" autocomplete="organization">' +
+          (setupErrField === 'name' ? '<p class="field-err">' + esc(setupErr) + '</p>' : '') + '</div>' +
+          '<div class="inline-2">' +
+          '<div class="field"><span>' + esc(t('phone')) + '</span>' +
+          '<input class="input" id="fPhone" type="tel" inputmode="numeric" value="' + esc(sh0.phone || '') + '" placeholder="98765 43210" autocomplete="tel"></div>' +
+          '<div class="field"><span>' + esc(t('upiId')) + '</span>' +
+          '<input class="input' + (setupErrField === 'upi' ? ' input-error' : '') + '" id="fUpi" value="' + esc(sh0.upi || '') + '" placeholder="shopname@okicici" autocapitalize="off" spellcheck="false"></div>' +
+          '</div>' +
+          (setupErrField === 'upi' ? '<p class="field-err">' + esc(setupErr) + '</p>' : '') +
+          '<p class="input-hint">' + esc(t('quickHint')) + '</p>' +
+          '</div>' +
+          '<div class="section-title" style="margin-top:16px">' + esc(t('shopType')) + '</div>' +
+          '<div class="chiprow" style="margin-bottom:8px">' + groups + '</div>' +
+          '<div class="typechips">' + typeChips + '</div>' +
           '<div class="field"><span>' + esc(t('language')) + '</span>' +
           '<div class="seg">' +
           '<button data-act="setupLang" data-lang="en" aria-pressed="' + (lang() === 'en') + '">English</button>' +
           '<button data-act="setupLang" data-lang="te" aria-pressed="' + (lang() === 'te') + '">తెలుగు</button>' +
           '</div></div>' +
           '<div class="actionbar">' +
-          '<button class="btn btn-primary btn-block btn-lg" data-act="setupNext">' + esc(t('next')) + '</button>' +
-          '<button class="btn btn-ghost btn-block btn-sm" style="margin-top:8px" data-act="setupSkip">' + esc(t('skipSetup')) + '</button>' +
+          '<button class="btn btn-primary btn-block btn-lg" data-act="setupQuickStart">' + esc(t('startBilling')) + '</button>' +
+          '<button class="btn btn-ghost btn-block btn-sm" style="margin-top:8px" data-act="setupItems">' + esc(t('pickItems')) + '</button>' +
+          '<button class="btn btn-ghost btn-block btn-sm" style="margin-top:6px" data-act="setupDetails">' + esc(t('moreDetails')) + '</button>' +
+          '<button class="btn btn-ghost btn-block btn-sm" style="margin-top:6px" data-act="setupSkip">' + esc(t('skipSetup')) + '</button>' +
           '<a class="btn btn-ghost btn-block btn-sm" style="margin-top:6px" href="?demo=1">' + esc(t('seeDemo')) + '</a>' +
           '</div>' +
           '</div>';
@@ -946,10 +993,16 @@
     for (var i = 0; i < chips.length; i++) {
       chips[i].setAttribute('aria-pressed', chips[i] === btn ? 'true' : 'false');
     }
-    var grid = document.querySelector('.btype-grid');
+    var grid = document.querySelector('.typechips') || document.querySelector('.btype-grid');
     if (!grid) return;
+    var isChips = grid.classList.contains('typechips');
     var html = Object.keys(TYPES).filter(function (k) { return TYPES[k].group === setupGroup; }).map(function (k) {
       var x = TYPES[k];
+      if (isChips) {
+        return '<button class="chip typechip" data-act="setupType" data-type="' + k + '" aria-pressed="' +
+          (S.settings.btype === k ? 'true' : 'false') + '">' +
+          '<svg class="ic"><use href="#' + x.icon + '"/></svg>' + esc(x[lang()]) + '</button>';
+      }
       return '<button class="btype" data-act="setupType" data-type="' + k + '" aria-pressed="' +
         (S.settings.btype === k ? 'true' : 'false') + '">' +
         '<span class="bt-ic"><svg class="ic"><use href="#' + x.icon + '"/></svg></span>' +
@@ -1058,6 +1111,14 @@
     }
     if (setupStep === 2) {
       buildItemsFromPicks();
+      if (setupQuick) {
+        setupQuick = false;
+        setupErr = '';
+        setupErrField = '';
+        save(true);
+        markOnboarded();
+        return;
+      }
       setupStep = 3;
       setupErr = '';
       setupErrField = '';
@@ -1103,12 +1164,9 @@
 
   ACT.setupSkip = function () {
     if (!S.settings.btype) S.settings.btype = 'kirana';
-    S.settings.onboarded = true;
-    save(true);
-    setupStep = 1;
     setupErr = '';
-    go('home', true);
-    toast(t('saved'));
+    setupErrField = '';
+    markOnboarded();
   };
 
   function focusSetupField(id) {
@@ -1125,12 +1183,89 @@
   };
 
   ACT.setupFinish = function () {
+    markOnboarded();
+  };
+
+  /* First run: finish onboarding, land on home, and show the three steps once. */
+  function markOnboarded() {
     S.settings.onboarded = true;
+    var firstTime = !S.settings.guideSeen;
+    S.settings.guideSeen = true;
     save(true);
     setupStep = 1;
+    setupQuick = false;
     go('home', true);
-    toast(t('saved'));
+    if (firstTime) setTimeout(function () { openSheet(guideHtml()); }, 420);
+    else toast(t('saved'));
+  }
+
+  /* One short setup screen: type + name + phone + UPI, then straight to billing. */
+  ACT.setupQuickStart = function () {
+    if (!S.settings.btype) S.settings.btype = 'kirana';
+    captureSetupFields();
+    var name = String(S.settings.shop.name || '').trim();
+    if (!name) {
+      setupErrField = 'name';
+      setupErr = t('nameNeeded');
+      render();
+      focusSetupField('fShop');
+      return;
+    }
+    var upi = String(S.settings.shop.upi || '').trim();
+    if (upi && upi.indexOf('@') < 0) {
+      setupErrField = 'upi';
+      setupErr = t('upiId') + ' — ' + t('upiHint');
+      render();
+      focusSetupField('fUpi');
+      return;
+    }
+    S.settings.shop.name = name;
+    S.settings.shop.upi = upi;
+    setupErr = '';
+    setupErrField = '';
+    save(true);
+    markOnboarded();
   };
+
+  ACT.setupItems = function () {
+    captureSetupFields();
+    setupQuick = true;
+    setupStep = 2;
+    setupErr = '';
+    setupErrField = '';
+    save(true);
+    render();
+  };
+
+  ACT.setupDetails = function () {
+    captureSetupFields();
+    setupQuick = false;
+    setupStep = 3;
+    setupErr = '';
+    setupErrField = '';
+    render();
+  };
+
+  /* The three-step guide, shown once and reopened from the ? button. */
+  function guideHtml() {
+    return '<div class="guide-head">' +
+      '<span class="guide-ic"><svg class="ic"><use href="#i-bulb"/></svg></span>' +
+      '<div><h3>' + esc(t('howToBill')) + '</h3>' +
+      '<p class="sheet-sub">' + esc(t('threeSteps')) + '</p></div></div>' +
+      '<ol class="gsteps">' +
+      '<li class="gstep"><span class="gnum">1</span><span><b>' + esc(t('gs1')) + '</b>' +
+      '<small>' + esc(t('gs1s')) + '</small></span></li>' +
+      '<li class="gstep"><span class="gnum">2</span><span><b>' + esc(t('gs2')) + '</b>' +
+      '<small>' + esc(t('gs2s')) + '</small></span></li>' +
+      '<li class="gstep"><span class="gnum">3</span><span><b>' + esc(t('gs3')) + '</b>' +
+      '<small>' + esc(t('gs3s')) + '</small></span></li>' +
+      '</ol>' +
+      '<div class="guide-tip">' + esc(t('guideTip')) + '</div>' +
+      '<button class="btn btn-primary btn-block btn-lg" style="margin-top:14px" data-act="closeSheet">' +
+      esc(t('gotIt')) + '</button>';
+  }
+
+  ACT.openGuide = function () { openSheet(guideHtml()); };
 
   /* ======================================================================
      Screen: home
@@ -1168,22 +1303,37 @@
       var out = outstanding();
       var recent = S.bills.slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 4);
       var typeKey = S.settings.btype || 'kirana';
+      var meta = typeMetaFor(typeKey);
+      var shop = S.settings.shop || {};
+      var isFirst = !S.bills.length;
+      var shopName = String(shop.name || '').trim() || t('yourShop');
+      var typeLabel = meta ? meta[lang()] || meta.en : '';
+      var counterLabel = [typeLabel, S.settings.counterName || ''].filter(Boolean).join(' · ');
 
       var tiles = [
-        { act: 'go', to: 'items', icon: 'i-box', title: t('items'), sub: num(S.items.length) + ' ' + t('itemsCount') },
-        { act: 'go', to: 'credit', icon: 'i-users', title: t('credit'), sub: out.total > 0 ? money(out.total) + ' ' + t('owes') : t('noCustomers') },
-        { act: 'go', to: 'dayend', icon: 'i-chart', title: t('dayEnd'), sub: t('todaySales') },
-        (TYPES[typeKey] && TYPES[typeKey].rateBoard)
-          ? { act: 'go', to: 'rates', icon: 'i-store', title: t('rates'), sub: t('todaysRates') }
-          : { act: 'go', to: 'settings', icon: 'i-settings', title: t('settings'), sub: t('yourShop') },
-        { act: 'install', icon: 'i-download', title: t('install'), sub: t('offlineReady') }
-      ].slice(0, 6);
+        { act: 'go', to: 'items', icon: 'i-box', c: 1, title: t('items'), sub: num(S.items.length) + ' ' + t('itemsCount') },
+        { act: 'go', to: 'credit', icon: 'i-users', c: 2, title: t('credit'), sub: money(out.total) + ' ' + t('owes') },
+        { act: 'go', to: 'dayend', icon: 'i-chart', c: 3, title: t('dayEnd'), sub: t('todaySales') },
+        (meta && meta.rateBoard)
+          ? { act: 'go', to: 'rates', icon: 'i-store', c: 4, title: t('rates'), sub: t('todaysRates') }
+          : { act: 'go', to: 'settings', icon: 'i-settings', c: 4, title: t('settings'), sub: t('yourShop') },
+        { act: 'install', icon: 'i-download', c: 5, title: t('install'), sub: t('offlineReady') }
+      ];
 
       var tilesHtml = tiles.map(function (x) {
-        return '<button class="tile" data-act="' + x.act + '"' + (x.to ? ' data-to="' + x.to + '"' : '') + '>' +
+        return '<button class="tile" data-c="' + x.c + '" data-act="' + x.act + '"' + (x.to ? ' data-to="' + x.to + '"' : '') + '>' +
           '<span class="tile-ic"><svg class="ic"><use href="#' + x.icon + '"/></svg></span>' +
           '<span><b>' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></span></button>';
       }).join('');
+
+      var stepsHtml = '<ol class="gsteps">' +
+        '<li class="gstep"><span class="gnum">1</span><span><b>' + esc(t('gs1')) + '</b>' +
+        '<small>' + esc(t('gs1s')) + '</small></span></li>' +
+        '<li class="gstep"><span class="gnum">2</span><span><b>' + esc(t('gs2')) + '</b>' +
+        '<small>' + esc(t('gs2s')) + '</small></span></li>' +
+        '<li class="gstep"><span class="gnum">3</span><span><b>' + esc(t('gs3')) + '</b>' +
+        '<small>' + esc(t('gs3s')) + '</small></span></li>' +
+        '</ol>';
 
       var lowList = S.items.filter(function (it) { return it.stock != null && n(it.stock) <= n(S.settings.lowStock || 5); });
       var lowStockHtml = lowList.length
@@ -1208,19 +1358,36 @@
           }).join('') + '</div>'
         : '<div class="empty"><b>' + esc(t('noBills')) + '</b>' + esc(t('start')) + '</div>';
 
-      return '<div class="view-inner">' +
-        '<div class="card card-hero">' +
-        '<div class="row between"><span class="hero-label">' + esc(t('todaySales')) + '</span>' +
-        '<span class="badge" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.18);color:#FBF7EE">' + esc(dayLabel(today)) + '</span></div>' +
-        '<div class="hero-amount num"><span class="cur">₹</span>' + esc(num(round2(d.total))) + '</div>' +
-        '<div class="hero-grid">' +
-        '<div class="hero-cell"><span>' + esc(t('bills')) + '</span><b class="num">' + num(d.count) + '</b></div>' +
-        '<div class="hero-cell"><span>' + esc(t('cash')) + '</span><b class="num">' + esc(money(d.cash)) + '</b></div>' +
-        '<div class="hero-cell"><span>' + esc(t('upi')) + '</span><b class="num">' + esc(money(d.upi)) + '</b></div>' +
+      var heroHtml = isFirst
+        ? '<div class="firstcard">' +
+            '<span class="fc-badge">' + esc(t('threeSteps')) + '</span>' +
+            '<h2>' + esc(t('firstBill')) + '</h2>' +
+            '<p class="fc-sub">' + esc(t('firstBillSub')) + '</p>' +
+            stepsHtml +
+          '</div>'
+        : '<div class="card card-hero hero2">' +
+            '<div class="row between"><span class="hero-label">' + esc(t('todaySales')) + '</span>' +
+            '<span class="hero-date">' + esc(dayLabel(today)) + '</span></div>' +
+            '<div class="hero-amount num"><span class="cur">₹</span>' + esc(num(round2(d.total))) + '</div>' +
+            '<div class="hero-grid">' +
+            '<div class="hero-cell"><span>' + esc(t('bills')) + '</span><b class="num">' + num(d.count) + '</b></div>' +
+            '<div class="hero-cell"><span>' + esc(t('cash')) + '</span><b class="num">' + esc(money(d.cash)) + '</b></div>' +
+            '<div class="hero-cell"><span>' + esc(t('upi')) + '</span><b class="num">' + esc(money(d.upi)) + '</b></div>' +
+            '</div></div>';
+
+      return '<div class="view-inner home">' +
+        '<div class="hello"><div class="hello-main">' +
+        '<p class="hello-k">' + esc(t('todayLabel')) + ' · ' + esc(dayLabel(today)) + '</p>' +
+        '<h1 class="hello-t">' + esc(shopName) + '</h1>' +
+        '<p class="hello-s">' + esc(counterLabel || t('yourShop')) + '</p>' +
         '</div></div>' +
 
-        '<button class="btn btn-primary btn-block btn-lg" style="margin-top:14px" data-act="newBill">' +
-        '<svg class="ic"><use href="#i-plus"/></svg>' + esc(t('newBillShort')) + '</button>' +
+        heroHtml +
+
+        '<button class="cta-bill" data-act="newBill">' +
+        '<span class="cta-ic"><svg class="ic"><use href="#i-plus"/></svg></span>' +
+        esc(t('newBillShort')) + '</button>' +
+        (isFirst ? '<p class="cta-hint">' + esc(t('gs1')) + '</p>' : '') +
 
         lowStockHtml +
         '<div class="tiles">' + tilesHtml + '</div>' +
@@ -1640,7 +1807,7 @@
               '<button data-act="qtyPlus" data-idx="' + idx + '" aria-label="plus"><svg class="ic"><use href="#i-plus"/></svg></button>' +
               '</span>' +
               (DECIMAL_UNITS[l.unit] || type === 'veg'
-                ? '<button class="btn btn-sm btn-ghost" data-act="editWeight" data-idx="' + idx + '">' + esc(t('qtyEdit')) + '</button>'
+                ? '<button class="btn btn-sm btn-ghost" data-act="editWeight" data-idx="' + idx + '">' + esc(DECIMAL_UNITS[l.unit] ? t('weight') : t('qtyEdit')) + '</button>'
                 : '') +
               '<button class="cdel" data-act="lineDel" data-idx="' + idx + '" aria-label="' + esc(t('delete')) + '"><svg class="ic"><use href="#i-trash"/></svg></button>' +
               '</div></div>';
@@ -1657,6 +1824,14 @@
           '</div>'
         : '';
 
+      var flow = '<div class="flowbar">' +
+        '<span class="fstep' + (cart.length ? ' done' : ' on') + '">1 · ' + esc(t('items')) + '</span>' +
+        '<span class="farrow">›</span>' +
+        '<span class="fstep' + (cart.length ? ' on' : '') + '">2 · ' + esc(t('payment')) + '</span>' +
+        '<span class="farrow">›</span>' +
+        '<span class="fstep">3 · ' + esc(t('bill')) + '</span>' +
+        '</div>';
+
       var bar = '<div class="totalbar">' +
         '<div class="tl"><span>' + esc(t('total')) + '</span>' +
         '<div class="tamount num"><span class="cur">₹</span>' + esc(num(totals.total)) + '</div></div>' +
@@ -1664,7 +1839,7 @@
         '<button class="btn btn-gold btn-lg" data-act="charge"' + (cart.length ? '' : ' disabled') + '>' + esc(t('charge')) + '</button>' +
         '</div>';
 
-      return '<div class="view-inner has-totalbar">' + head + restCtx + vegCtx + searchRow + grid +
+      return '<div class="view-inner has-totalbar">' + head + flow + restCtx + vegCtx + searchRow + grid +
         cartHtml + discRow + bar + '</div>';
     }
   };
