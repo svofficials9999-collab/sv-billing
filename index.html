@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>SV Prime Billing</title>
 <meta name="description" content="One billing app for kirana, restaurant, pan shop and vegetable market. Works offline, UPI QR, credit ledger, day-end summary." />
-<meta name="theme-color" content="#0B4F45" />
+<meta name="theme-color" content="#05080A" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,7 +14,7 @@
 <link rel="icon" href="./assets/icons/icon-192.png" sizes="192x192" />
 <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
 <link rel="preload" href="./assets/fonts/NotoSansTelugu-Regular.ttf" as="font" type="font/ttf" crossorigin />
-<link rel="stylesheet" href="./assets/app.css" />
+<link rel="stylesheet" href="./assets/app.css?v=1.1.0" />
 </head>
 <body>
 
@@ -85,6 +85,7 @@
       </span>
     </div>
     <div class="topbar-actions">
+      <button class="icon-btn help" id="guideBtn" data-act="openGuide" aria-label="How to bill">?</button>
       <button class="icon-btn" id="langBtn" aria-label="Language"><span class="lang-tag">తె</span></button>
       <button class="icon-btn" id="themeBtn" aria-label="Theme"><svg class="ic"><use href="#i-moon"/></svg></button>
     </div>
@@ -116,6 +117,6 @@
 <noscript><p style="padding:24px;font-family:sans-serif">SV Prime Billing needs JavaScript to run.</p></noscript>
 
 <script src="./assets/qr.js"></script>
-<script src="./assets/app.js"></script>
+<script src="./assets/app.js?v=1.1.0"></script>
 </body>
 </html>
